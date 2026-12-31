@@ -1,0 +1,141 @@
+/* Isolated scope so the standalone atlas can coexist with the board viewer. */
+#sc-atlas {
+  --stroke:#aec4ce; --wire:#91b8da; --sky:#98c9ff;
+  --grid:rgba(116,172,195,.135); --bg-sc:#0d171f;
+  color:var(--f); min-width:0;
+}
+#sc-atlas .sc-intro, #sc-atlas .sc-bar, #sc-atlas .sc-actions, #sc-atlas .sc-tabs,
+#sc-atlas .sc-key, #sc-atlas .sc-ref {display:flex;align-items:center;gap:8px}
+#sc-atlas .sc-intro, #sc-atlas .sc-bar {justify-content:space-between;gap:14px}
+#sc-atlas .sc-intro .micro {color:var(--mint)}
+#sc-atlas h1 {font-size:clamp(26px,3.2vw,46px);line-height:1.08;letter-spacing:-.035em;margin:9px 0 14px}
+#sc-atlas .sc-limit {font-size:13px;color:var(--muted);text-align:right}
+#sc-atlas .sc-tabs {padding:8px 0 18px;flex-wrap:wrap}
+#sc-atlas button {border:1px solid #344650;padding:7px 11px;background:#17242e;border-radius:6px;white-space:normal}
+#sc-atlas .sc-tabs button {display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+#sc-atlas .sc-tabs small {font:11px var(--mono);opacity:.7}
+#sc-atlas button:hover, #sc-atlas button[aria-pressed=true] {background:#133833;color:var(--mint);border-color:#42a48e}
+#sc-atlas button:focus-visible, #sc-atlas select:focus-visible {outline:2px solid var(--mint);outline-offset:3px}
+#sc-atlas .sc-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,24%);gap:14px;align-items:start}
+#sc-atlas .sc-paper,#sc-atlas .sc-aside,#sc-atlas .sc-uv {background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden;min-width:0}
+#sc-atlas .sc-bar {padding:14px 17px;border-bottom:1px solid var(--edge)}
+#sc-atlas #sc-title {display:block;font-size:18px;line-height:1.35}
+#sc-atlas #sc-domain {color:var(--warm);font:11px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+#sc-atlas .sc-actions {flex-shrink:0;gap:5px}
+#sc-atlas .sc-actions button {min-width:33px;padding:4px 8px;font:18px var(--mono);height:34px}
+#sc-atlas .sc-actions [data-sc-action=fit] {font:12px var(--mono)}
+#sc-atlas .sc-pane {overflow:auto;max-height:68vh;background-color:var(--bg-sc);background-image:radial-gradient(circle,var(--grid) .8px,transparent 1px);background-size:16px 16px;overscroll-behavior:contain;scrollbar-color:#506574 var(--bg-sc)}
+#sc-atlas .sc-svg svg {display:block;width:100%;height:auto}
+#sc-atlas .sc-pick {cursor:pointer;outline:0}
+#sc-atlas .sc-component {color:var(--stroke);fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+#sc-atlas .sc-component.sc-hyp {color:#e7b57a}
+#sc-atlas .sc-body, #sc-atlas .sc-package, #sc-atlas .sc-open {fill:var(--bg-sc)}
+#sc-atlas .sc-package {fill:#172732}
+#sc-atlas .sc-thin {stroke-width:1.4;stroke-dasharray:4 5}
+#sc-atlas .sc-hit {stroke:none;fill:transparent;pointer-events:all}
+#sc-atlas .sc-hitline {stroke:transparent;stroke-width:20;fill:none;pointer-events:stroke}
+#sc-atlas .sc-wire {stroke:currentColor;stroke-width:2.3;fill:none;stroke-linejoin:round}
+#sc-atlas .sc-record {color:var(--mint)}
+#sc-atlas .sc-photo {color:var(--sky)}
+#sc-atlas .sc-hyp {color:var(--warm)}
+#sc-atlas .sc-label {color:#c4d2db}
+#sc-atlas .sc-photo .sc-wire {stroke-dasharray:9 5}
+#sc-atlas .sc-hyp .sc-wire {stroke-dasharray:3 5}
+#sc-atlas .sc-label .sc-wire {stroke-width:1.45}
+#sc-atlas .sc-junc {fill:#d6e7e9;stroke:none;pointer-events:none}
+#sc-atlas .sc-pin-dot {fill:currentColor;stroke:none}
+#sc-atlas .sc-text {stroke:none;fill:#a5b9c7;font:14px var(--mono);white-space:pre;user-select:none}
+#sc-atlas .sc-micro {font:12px var(--mono);fill:#89a3b2;letter-spacing:.75px}
+#sc-atlas .sc-warn {fill:var(--warm)}
+#sc-atlas .sc-big {font:bold 34px var(--mono);fill:var(--warm)}
+#sc-atlas .sc-normal {fill:#c7dae2}
+#sc-atlas .sc-part {font:bold 16px var(--mono);fill:#e5eff3}
+#sc-atlas .sc-signal {font:bold 15px var(--mono);fill:currentColor}
+#sc-atlas .sc-pin {font:14px var(--mono);fill:#d2e6ed}
+#sc-atlas .sc-sub {font:13px var(--mono)}
+#sc-atlas .sc-component.sc-hyp .sc-part {fill:#ffd5a4}
+#sc-atlas .sc-component.sc-linked, #sc-atlas .sc-component.sc-linked .sc-part {color:var(--mint);fill:var(--mint)}
+#sc-atlas .sc-component.sc-linked {fill:none}
+#sc-atlas .sc-net.sc-linked .sc-wire {stroke-width:3.2}
+#sc-atlas .sc-pick:is(.sc-on,:focus-visible,:hover) {filter:drop-shadow(0 0 4px #79efcb66);color:var(--mint)}
+#sc-atlas .sc-pick:is(.sc-on,:focus-visible,:hover) .sc-text {fill:var(--mint)}
+#sc-atlas .sc-net:is(.sc-on,:focus-visible,:hover) .sc-wire {stroke-width:4.4}
+#sc-atlas .sc-hyp.sc-net.sc-on {color:var(--warm)}
+#sc-atlas .sc-component.sc-on .sc-body,#sc-atlas .sc-component.sc-on .sc-package {fill:#133932}
+#sc-atlas .sc-key {flex-wrap:wrap;color:#bbcad3;gap:10px 18px;border-top:1px solid var(--edge);padding:12px 17px;font-size:12px}
+#sc-atlas .sc-key i {display:inline-block;vertical-align:middle;width:24px;border-top:2px solid currentColor;margin-right:6px}
+#sc-atlas .sc-key .sc-photo {border-top-style:dashed}
+#sc-atlas .sc-key .sc-hyp {border-top:3px dotted}
+#sc-atlas .sc-key .sc-label {border-top-width:1px}
+#sc-atlas .sc-note {padding:0 17px 15px;color:var(--muted);line-height:1.56}
+#sc-atlas .sc-aside {padding:16px;overflow-wrap:anywhere}
+#sc-atlas .sc-aside label,#sc-atlas .sc-field>span {display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+#sc-atlas .sc-aside select {width:100%;max-width:100%;margin:0;background:#10191f;padding:9px;border:1px solid #394a55;border-radius:5px}
+#sc-atlas .sc-details {padding-top:15px}
+#sc-atlas .sc-status {font:11px var(--mono);text-transform:uppercase;letter-spacing:.03em}
+#sc-atlas .sc-details h2 {font:600 23px var(--mono);letter-spacing:-.04em;margin:6px 0}
+#sc-atlas .sc-val {font:14px var(--mono);line-height:1.48;color:#d0e3ed}
+#sc-atlas p {margin:10px 0;line-height:1.54}
+#sc-atlas .sc-field {font-size:13px;padding-top:10px;margin-top:11px;border-top:1px solid var(--edge);color:#c2cfd9}
+#sc-atlas .sc-ref {flex-wrap:wrap;gap:5px;margin-top:9px}
+#sc-atlas .sc-ref button, #sc-atlas .sc-go {font:12px var(--mono);padding:6px 7px}
+#sc-atlas .sc-go {color:var(--mint)}
+#sc-atlas .sc-uv {display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;padding:19px}
+#sc-atlas .sc-uv p, #sc-atlas .sc-feedback {color:#aabdc9;font-size:13px}
+#sc-atlas .sc-uv output {float:right;font:15px var(--mono);color:var(--mint)}
+#sc-atlas .sc-uv input {display:block;width:100%;accent-color:var(--mint)}
+#sc-atlas .sc-uv button {margin-top:10px;font-size:12px}
+#sc-atlas .sc-warning {color:var(--warm);font-size:13px}
+#sc-atlas.sc-expanded {position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:16px}
+#sc-atlas.sc-expanded .sc-intro {display:none}
+#sc-atlas.sc-expanded .sc-pane {max-height:80vh}
+@media(max-width:960px){
+  #sc-atlas .sc-main {grid-template-columns:100%}
+  #sc-atlas .sc-limit {text-align:left}
+  #sc-atlas .sc-intro {display:block}
+  #sc-atlas .sc-tabs {margin-top:8px;gap:6px}
+  #sc-atlas .sc-tabs button {font-size:12px;padding:6px 8px}
+  #sc-atlas .sc-uv {grid-template-columns:100%;gap:9px}
+}
+@media(max-width:610px){
+  #sc-atlas .sc-bar {flex-wrap:wrap;padding:11px 13px;gap:7px}
+  #sc-atlas .sc-key {gap:7px 11px}
+  #sc-atlas .sc-intro h1 {font-size:25px}
+  #sc-atlas .sc-note {font-size:13px}
+  #sc-atlas .sc-tabs small {display:none}
+  #sc-atlas.sc-expanded {padding:8px}
+}
+
+#sc-atlas [data-sc-action=layers] {font:13px var(--mono);min-width:60px}
+#sc-atlas [data-sc-action=layers][aria-expanded=true] {color:var(--mint);border-color:var(--mint)}
+#sc-atlas #sc-hidden {color:var(--warm)}
+#sc-atlas #sc-layers {padding:12px 16px 8px;border-block:1px solid var(--edge);background:#111c24}
+#sc-atlas #sc-layers fieldset {border:0;padding:0;margin:0 0 10px;display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;min-width:0}
+#sc-atlas #sc-layers legend {padding:0;margin:0 0 5px;color:var(--muted);font:11px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+#sc-atlas #sc-layers label {display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:13px}
+#sc-atlas #sc-layers input {accent-color:var(--mint);width:15px;height:15px;margin:0;padding:0;cursor:pointer}
+#sc-atlas #sc-layers label:has(input:disabled) {opacity:.55}
+#sc-atlas #sc-layers p {font-size:12px;line-height:1.45;color:var(--muted);margin:8px 0 3px}
+#sc-atlas .sc-presets {display:flex;gap:6px;flex-wrap:wrap}
+#sc-atlas .sc-presets button {padding:5px 8px;font-size:12px}
+#sc-atlas.sc-off-paper .sc-pane {background-color:transparent}
+#sc-atlas.sc-off-grid .sc-pane {background-image:none}
+#sc-atlas.sc-off-elements .sc-component > :is(path,rect,circle,g:not([data-terminal])),
+#sc-atlas.sc-off-names .sc-component .sc-part,
+#sc-atlas.sc-off-values .sc-component .sc-sub,
+#sc-atlas.sc-off-notes svg>.sc-text,
+#sc-atlas.sc-off-notes .sc-net text,
+#sc-atlas.sc-off-pins .sc-component :is(.sc-pin,[data-terminal]),
+#sc-atlas.sc-off-record .sc-net.sc-record,
+#sc-atlas.sc-off-photo .sc-net.sc-photo,
+#sc-atlas.sc-off-hyp .sc-net.sc-hyp,
+#sc-atlas.sc-off-label .sc-net.sc-label {display:none}
+#sc-atlas [data-terminal] {cursor:crosshair}
+#sc-atlas [data-terminal]:hover circle:last-child {stroke:var(--mint);stroke-width:4px}
+#sc-atlas.sc-off-record .sc-key span:has(.sc-record),
+#sc-atlas.sc-off-photo .sc-key span:has(.sc-photo),
+#sc-atlas.sc-off-hyp .sc-key span:has(.sc-hyp),
+#sc-atlas.sc-off-label .sc-key span:has(.sc-label) {opacity:.4;text-decoration:line-through}
+#sc-atlas .sc-net.sc-photo.sc-on {color:var(--sky)}
+#sc-atlas .sc-bar {flex-wrap:wrap}
+

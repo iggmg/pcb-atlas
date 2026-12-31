@@ -3,12 +3,18 @@ let observations={...C.observations},stage=3,fault='none',journal=[]
 try{journal=JSON.parse(localStorage.getItem('pcb-lab-v1')||'[]')}catch{}
 const article=$('#content')
 const headline=(k,title,lead)=>`<div class="head"><div class="micro">КОНТУР &nbsp; / &nbsp; ${k}</div><h1>${title}</h1><p>${lead}</p></div>`
-function navigate(to){
+function navigate(to,id){
+ if(page==='bench')benchLeave()
+
  page=to
  if(location.hash!=='#'+to)history.replaceState(null,'','#'+to)
  $('#map').hidden=to!=='map';article.hidden=to==='map';window.scrollTo(0,0)
  all('nav button').forEach(a=>a.classList.toggle('on',a.dataset.page===to))
  if(to==='map'){view?.resize();return}
+ if(to==='bench')benchPage()
+ if(to==='panorama')panoramaPage(id)
+ if(to==='copper')copperPage()
+ if(to==='schematic')schematicPage(id)
  if(to==='trace')tracePage()
  if(to==='logic')logic()
  if(to==='case')diagnosis()
@@ -75,10 +81,10 @@ function logbook(){
  list()
 }
 function info(){
- article.innerHTML=headline('04 · ДОКАЗАТЕЛЬСТВА','Откуда взялись данные','Samsung BN44-00442C · PB4-DYI · PCB REV 1.2. Плата предназначена для плазменного телевизора. Фотографии относятся к закрытому архиву.')+`<div class="layout">
+ article.innerHTML=headline('04 · ДОКАЗАТЕЛЬСТВА','Откуда взялись данные','Samsung BN44-00442C · PB4-DYI · PCB REV 1.2. Плата предназначена для плазменного телевизора. На сайте доступны фото оборота. Полный архив хранится в закрытом проекте.')+`<div class="layout">
  <section class="card"><h2>Границы реконструкции</h2><p>39 кадров, 37 уникальных. На 06 и 12 виден код блока, на 16 отмечено исполнение C. На основной плате в кадре 03 — PS43D450A2XXV. В протоколе указан A2W, поэтому точную модификацию ТВ нужно подтвердить.</p>
  <p>В каталоге ${parts.length} позиций. Включены перемычки и площадки. Коды B- и F- присвоены в проекте. Цвет точки относится к читаемости маркировки. Функции и сети могут оставаться предположительными.</p><p><span class="read">● Читается</span> · <span class="partial">● Частично</span> · ● Неясно</p>
- <p>3D показывает оценочную форму лицевой стороны. Оборот представлен отдельными фрагментами. Геометрия по фото, без масштаба, размеры и скрытые цепи не подтверждены.</p>
+ <p>3D показывает оценочную форму лицевой стороны. Оборот совмещён в панораму, исходные ракурсы открываются отдельно. Геометрия по фото, без масштаба, размеры и скрытые цепи не подтверждены.</p>
  <p>Номиналы выходов взяты из первой колонки на 37–39. Верхняя граница Va читается предположительно. Vs и Va для настройки задаёт этикетка панели. Токи относятся к линиям целиком. Числа на дашборде не являются телеметрией.</p></section>
  <section class="card"><h2>Документация</h2><p><a href="https://www.samsung.com/vn/support/model/PS43D450A2XXV/">Samsung · семейство PS43D450 ↗</a></p><p><a href="${C.ti}">TI UCC28061 · SLUS837A, стр. 3–8 ↗</a></p><p><a href="https://www.scribd.com/document/783432861/Samsung-ps43d450a2w">F82A, аналог B · разделы 4 и 5 ↗</a></p><p><a href="https://www.scribd.com/document/536784470/PN43D450A2DXZA-Troubleshooting-Manual">Fast Track, аналог A · стр. 1–2 ↗</a></p><p>У аналогов есть отличия. CN801.7 на нашем фото 01 обозначен B5V, хотя в разделе проверки звука близкой версии встречается 15 В.</p><p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333">Безопасность · остаточная энергия ↗</a></p><p class="warn">${B.safety}</p></section></div>`
 }

@@ -156,6 +156,28 @@ function boardView(host,parts,select) {
     }
     g.children.forEach(o=>{o.userData.ref=id;picks.push(o)})
   }
+  // Four detachable harnesses. Lead colours identify the virtual endpoints only.
+  const cables=new T.Group(),looms={}
+  scene.add(cables)
+  for (const [id,key,colour,dx,dz] of [
+    ['CN800S','ac','#272c34',-1,0],['CN801','cn801','#2ba6b2',1,0],
+    ['CN802','cn802','#cc9255',0,1],['CN804','cn804','#db6845',-1,0]]){
+    const plug=new T.Group(),a=parts.find(p=>p.id===id),power=key==='ac'
+    if(!a)continue
+    looms[key]=plug;cables.add(plug);plug.name=id+' loom'
+    plug.position.copy(groups[id].position);plug.position.y+=a.h
+    box(plug,power?black:'#dacdaf',0,27,0,a.w*.91,56,a.d*.88,6)
+    const n=power?1:(id==='CN801'?12:6)
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2)*Math.min(17,Math.max(a.w,a.d)*.8/n),x=dz*off,z=dx*off
+      const pts=[[x,42,z],[x,145,z],[x+dx*135,218,z+dz*135],[x+dx*360,170,z+dz*360],[x+dx*690,50,z+dz*690],[x+dx*1200,-45,z+dz*1200]]
+      const curve=new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(...q)))
+      mesh(plug,new T.TubeGeometry(curve,22,power?37:6.6,9,false),power||i%3?black:colour,0,0,0)
+    }
+    box(plug,colour,0,71,0,a.w*.86,15,a.d*.86,4)
+    plug.children.forEach(m=>{m.userData.ref=id})
+  }
+  cables.visible=false
   const highlight=new T.Box3Helper(new T.Box3(),0x36ffcd)
   highlight.material.depthTest=false;highlight.material.transparent=true;highlight.renderOrder=10
   scene.add(highlight)
@@ -166,7 +188,7 @@ function boardView(host,parts,select) {
       frame=0;renderer.render(scene,camera)
       const v=highlight.box.getCenter(new T.Vector3()).project(camera)
       const tag=host.querySelector('.tag')
-      if(tag){tag.style.left=(v.x+1)*50+'%';tag.style.top=(1-v.y)*50+'%';tag.hidden=!current||Math.abs(v.x)>.98||Math.abs(v.y)>.98}
+      if(tag){tag.style.left=(v.x+1)*50+'%';tag.style.top=(1-v.y)*50+'%';tag.hidden=cables.visible||!current||Math.abs(v.x)>.98||Math.abs(v.y)>.98}
     })
   }
   function reset(){
@@ -191,11 +213,18 @@ function boardView(host,parts,select) {
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
     const b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
     ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},camera)
-    const hit=ray.intersectObjects(picks,false)[0]
+    const wires=cables.visible?cables.children.filter(p=>p.visible).flatMap(p=>p.children):[]
+    const hit=ray.intersectObjects([...picks,...wires],false)[0]
     if(hit)select(hit.object.userData.ref)
   })
   new ResizeObserver(resize).observe(host);resize();reset()
-  return {focus,reset,resize,zoom(factor){
+  function harness(config){
+    cables.visible=!!config
+    for(const [key,plug] of Object.entries(looms))plug.visible=!!config?.[key]
+    highlight.visible=!config&&!!current
+    draw()
+  }
+  return {focus,reset,resize,harness,zoom(factor){
     camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);controls.update();draw()
   },exportGLB:async()=>{
     const rel=root.clone()

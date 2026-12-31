@@ -1,0 +1,83 @@
+/* Контуры меди и маски распознавания. Стили ограничены вкладкой. */
+.cu-map{--cu-amber:#efa963;--cu-edge:#344650}
+.cu-caption,.cu-chooser,.cu-tools,.cu-controls,.cu-segments,.cu-strip,.cu-pane label,.cu-metrics>div:not(.kicker){display:flex;align-items:center;gap:10px}
+.cu-caption,.cu-tools,.cu-strip,.cu-metrics>div:not(.kicker){justify-content:space-between}
+.cu-caption{margin-bottom:22px;flex-wrap:wrap}
+.cu-caption h1{margin-top:6px}
+.cu-caption .micro{color:var(--mint)}
+.cu-chooser label{font-size:12px;color:var(--muted)}
+#cu-frame{width:auto;margin-left:10px;max-width:90%;color:var(--f)}
+#cu-save{flex-shrink:0;padding:9px 14px}
+.cu-body{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px;align-items:start}
+.cu-field,.cu-pane,.cu-seams{border:1px solid var(--cu-edge);border-radius:10px;background:#131d25;overflow:hidden;min-width:0}
+.cu-field{position:sticky;top:8px}
+.cu-tools{padding:10px;border-bottom:1px solid var(--cu-edge)}
+.cu-controls,.cu-segments{gap:3px;background:#0e151b;padding:3px;border-radius:7px}
+.cu-tools button{padding:7px 14px;font-weight:600;font-size:13px;color:#b3c4ce;border-radius:5px}
+.cu-tools button:hover{color:var(--mint);background:#22333d}
+.cu-tools button.on{background:#31504d;color:#86ffdc}
+.cu-tools button:disabled{opacity:.4}
+.cu-controls button{font:600 16px var(--mono);padding:6px 10px}
+#cu-fit{font-size:13px;min-width:68px}
+.cu-screen{position:relative;background:#0b141a;isolation:isolate;height:clamp(450px,71vh,880px)}
+#cu-svg{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#cu-svg:active{cursor:grabbing}
+.cu-fill{fill:var(--cu-amber)}
+.cu-fill path,#cu-marks circle{cursor:pointer}
+.cu-fill path:hover{fill:#ffdc94}
+.cu-fill path.cu-picked{fill:#5efad3;stroke:#1aebc1;stroke-width:1.7;vector-effect:non-scaling-stroke}
+#cu-marks circle{r:var(--cu-r);fill:#103c36;stroke:#79ffe0;stroke-width:1.4}
+#cu-marks circle.cu-picked,#cu-marks circle:hover{r:calc(1.5 * var(--cu-r));stroke:#00181a;fill:#5effd8;stroke-width:2.3}
+.cu-strip{padding:11px 14px;min-height:40px;border-top:1px solid var(--cu-edge);color:var(--muted);font-size:12px}
+#cu-xy{font:12px var(--mono);color:var(--mint)}
+.cu-side{display:grid;gap:12px}
+.cu-pane{padding:18px}
+.cu-pane .kicker{margin-bottom:10px}
+.cu-pane label{font-size:13px;min-height:32px;cursor:pointer}
+.cu-pane i{width:9px;height:9px;border-radius:2px}
+.cu-pane input{width:auto;accent-color:var(--mint);margin:0;cursor:pointer}
+#cu-opacity{width:100%;min-width:0;padding:0}
+.cu-pane label:has(input:disabled){opacity:.5}
+.cu-short{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.cu-short .kicker{width:100%;margin:5px 0 1px}
+.cu-short button{font:12px var(--mono);padding:6px 9px}
+.cu-pane p,.cu-seams p,.cu-caption-text{font-size:13px;line-height:1.56;margin-top:10px;color:#b2c6d0}
+.cu-pane p.mono{color:var(--mint)}
+.cu-metrics>div:not(.kicker){font-size:13px;line-height:1.94}
+.cu-metrics b{font:14px var(--mono);color:var(--cu-amber)}
+.cu-seams{margin-top:20px;padding:14px 18px}
+.cu-seams summary{cursor:pointer;font-weight:600}
+.cu-seams p{margin-bottom:14px}
+.cu-seams table{font:13px var(--mono);white-space:nowrap}
+@media(max-width:1024px){
+ .cu-body{grid-template-columns:minmax(0,1fr) 255px}
+ .cu-tools button{padding:7px 9px;font-size:12px}
+ .cu-controls button{font-size:15px}
+ .cu-caption h1{font-size:24px}
+ .cu-pane{padding:12px}
+}
+@media(max-width:830px){
+ .cu-body{grid-template-columns:minmax(0,1fr);gap:9px}
+ .cu-field{position:relative;top:auto}
+ .cu-screen{height:clamp(300px,56vh,600px)}
+ .cu-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .cu-side .cu-metrics{grid-column:1/-1}
+ .cu-caption{margin-bottom:12px}
+}
+@media(max-width:520px){
+ .cu-caption h1{font-size:22px}
+ .cu-chooser{width:100%;justify-content:space-between}
+ #cu-frame{padding:8px 4px;margin-left:5px;max-width:85%}
+ #cu-save{padding:7px 9px}
+ .cu-tools{gap:2px;padding:6px}
+ .cu-tools button{font-size:11px;padding:8px 5px}
+ .cu-controls button{padding:7px;font-size:13px}
+ .cu-controls,.cu-segments{gap:0;padding:2px}
+ #cu-fit{min-width:42px;font-size:11px;padding-inline:3px}
+ .cu-strip{padding:9px;gap:3px}
+ .cu-strip,#cu-xy{font-size:10px}
+ .cu-side{grid-template-columns:minmax(0,1fr)}
+ .cu-pane label{display:inline-flex;margin-right:9px;font-size:12px;gap:6px}
+ .cu-pane i{width:7px;height:7px}
+ .cu-screen{height:clamp(285px,46vh,560px)}
+}

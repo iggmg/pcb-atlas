@@ -110,15 +110,15 @@ const photoMap=(()=>{
   }
 
   function load(m,n){
-    const front=m==='front',vectors=DB.public||!DB.photos?.length
+    const front=m==='front',vectors=front&&DB.public
     const archive=m==='archive'&&!vectors
     const frames=archive?DB.photos.map(t=>t.id):front?[4]:[...new Set(DB.back.map(t=>t.photo))].sort((a,b)=>a-b)
     frameNo=frames.includes(+n)?+n:!archive&&DB.back.some(p=>p.id===current?.id)&&frames.includes(current.photo)?current.photo:frames[0]
-    const info=DB.photos?.[frameNo-1],wide=[17,20,21,35].includes(frameNo)
+    const info=DB.photos?.find(i=>i.id===frameNo),wide=[17,20,21,35].includes(frameNo)
     const w=info?.width||(wide?2560:1920),h=info?.height||(wide?1920:2560)
     points=front?DB.front:archive?[]:DB.back.filter(p=>p.photo===frameNo)
     get('frameTools').hidden=front
-    picker.replaceChildren(...frames.map(i=>new Option(archive?`Фото ${num(i)} из ${frames.length}`:`Фрагмент ${num(i)} · ${DB.back.filter(p=>p.photo===i).length} поз.`,i)))
+    picker.replaceChildren(...frames.map(i=>new Option(archive?`Фото ${num(i)} · ${frames.indexOf(i)+1}/${frames.length}`:`Фрагмент ${num(i)} · ${DB.back.filter(p=>p.photo===i).length} поз.`,i)))
     picker.value=String(frameNo)
     get('modeHint').textContent=archive?`Фото ${num(frameNo)} · ${w} × ${h}`:`${front?'Лицевая':'Оборот'} · ${vectors?'карта':'фото'} ${num(frameNo)}`
     get('hint').textContent=archive?'Перетаскивайте фото · Колесо для масштаба':`${points.length} поз. · ${vectors?'Условные контуры · ':''}Нажмите на точку · Колесо для масштаба`

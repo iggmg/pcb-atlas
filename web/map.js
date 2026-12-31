@@ -23,7 +23,7 @@ function inspect(){
  const pinlist=port?`<div class="block"><div class="line"><div class="kicker">Контакты · DC</div><span class="text">отн. GND</span></div>${port.pins.map((s,i)=>`<button class="pin ${s===focusRail?'active':''}" data-pin="${s}"><span>${String(i+1).padStart(2,'0')}</span><b>${s}</b><span class="${s==='Vs'||s==='Va'?'warn':s==='GND'?'text':'read'}">${B.rails[s]?M.volts(s):s==='GND'?'0 В':'сигнал'}</span></button>`).join('')}<div class="text">${port.order}</div></div>`:''
  const r=B.rails[focusRail]
  $('#detail').innerHTML=`<div class="line"><span class="micro">${B.zones[p.zone]}</span><span class="badge ${p.confidence}">${readStatus[p.confidence]}</span></div><h1>${p.id}</h1><h2>${esc(p.name)}</h2>
- <div class="tools">${DB.public?'':`<button class="chip" data-photo="${p.photo}">Фото ${p.photo} ↗</button>`}<button class="chip" data-note="${p.id}">＋ Запись</button>${C.trace.includes(p.id)?'<button class="chip" data-page="trace">Схема VCC</button>':''}</div>
+ <div class="tools">${(DB.public&&p.side==='front')?'':`<button class="chip" data-photo="${p.photo}">Фото ${p.photo} ↗</button>`}<button class="chip" data-note="${p.id}">＋ Запись</button>${p.side==='back'?'<button class="chip" data-sc-pan="'+p.id+'">На панораму</button>':''}${JSON.stringify(DB.nets).includes('"'+p.id+'"')?'<button class="chip" data-circuit="'+p.id+'">Схема</button>':''}${C.trace.includes(p.id)?'<button class="chip" data-page="trace">Схема VCC</button>':''}</div>
  ${pinlist}${focusRail&&port?.pins.includes(focusRail)?block(focusRail,r?M.volts(focusRail)+' · '+M.fmt(r.a)+' А. '+r.desc:B.signals[focusRail]):''}
  ${reads.length?block('Из протокола',reads.map(a=>a[1]+'  '+a[3]).join('  ·  ')):''}
  ${port?'':block('Маркировка',p.mark)+block('Характеристики',p.spec)}
@@ -52,7 +52,7 @@ function setMode(m,n){
  $('#stage').hidden=m!=='3d';$('#photo').hidden=m==='3d';$('#glb').hidden=m!=='3d';$('#frameTools').hidden=m==='3d'||m==='front'
  all('[data-mode]').forEach(el=>el.classList.toggle('on',el.dataset.mode===mode))
  if(m==='3d'){
-   try{view??=boardView($('#stage'),DB.front,id=>select(id,false));view.resize();view.focus(current.id)}
+   try{view??=boardView($('#stage'),DB.front,id=>{if(page==='bench'){document.querySelector('[data-link="'+(id==='CN800S'?'ac':id.toLowerCase())+'"]')?.click()}else select(id,false)});view.resize();view.focus(current.id)}
    catch(e){console.warn(e);return setMode('front')}
    $('#modeHint').textContent='Модель по фото · без масштаба'
    $('#hint').textContent='Вращайте плату · Колесо для масштаба · Нажмите на деталь'
@@ -74,11 +74,13 @@ document.addEventListener('click',e=>{
  if(d.photo)setMode('archive',Number(d.photo))
  if(d.pin||d.rail){if(d.rail)select(B.rails[d.rail].port);focusRail=d.pin||d.rail;inspect()}
  if(d.page)navigate(d.page)
+ if(d.scPan)navigate('panorama',d.scPan)
+ if(d.circuit)navigate('schematic',d.circuit)
  if(d.note)navigate('log')
 })
-if(DB.public)$('[data-mode="archive"]').hidden=true
+
 window.addEventListener('DOMContentLoaded',()=>{renderList();inspect();setMode(mode)
  const hash=location.hash.slice(1)
- if(['logic','case','trace','info','log'].includes(hash))navigate(hash)
+ if(['logic','case','trace','info','log','bench','schematic','panorama','copper'].includes(hash))navigate(hash)
  if(hash.startsWith('part/')){try{select(decodeURIComponent(hash.slice(5)))}catch{}}
 })
