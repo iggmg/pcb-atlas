@@ -5,9 +5,11 @@ const article=$('#content')
 const headline=(k,title,lead)=>`<div class="head"><div class="micro">КОНТУР &nbsp; / &nbsp; ${k}</div><h1>${title}</h1><p>${lead}</p></div>`
 function navigate(to){
  page=to
+ if(location.hash!=='#'+to)history.replaceState(null,'','#'+to)
  $('#map').hidden=to!=='map';article.hidden=to==='map';window.scrollTo(0,0)
  all('nav button').forEach(a=>a.classList.toggle('on',a.dataset.page===to))
  if(to==='map'){view?.resize();return}
+ if(to==='trace')tracePage()
  if(to==='logic')logic()
  if(to==='case')diagnosis()
  if(to==='log')logbook()
@@ -19,7 +21,7 @@ function diagnosis(){
  <div class="card"><div class="line"><h2>Питание контроллера PFC</h2>${button('B-022','UCC28061')}</div>
  <div class="meter"><strong>0,6 В</strong><span>VCC · вывод 12<br>реле включено</span><div class="bar"></div><div class="line text"><span>0 В</span><span>Порог старта 11,5–13,5 В</span><span>16 В</span></div></div>
  <p>Записанное значение ниже порога запуска. Мультиметр мог пропустить короткий импульс. Пока неизвестно, отсутствует ли подача питания или линия проседает под нагрузкой.</p>
- <div class="path"><span>По фото</span>${button('DM807')}<b>┄?</b>${button('JP814')}<b>→</b>${button('RP839')}<b>→</b>${button('B-022','VCC · 12')}</div>
+ <div class="tools"><button class="primary" data-page="trace">Разобрать цепь VCC ↗</button></div><div class="path"><span>Связи</span>${button('DM807')}<b>┄?</b>${button('JP814')}<b>→</b>${button('RP839')}<b>→</b>${button('B-022','VCC · 12')}</div>
  <p>От JP814 через RP839 до VCC есть данные прозвонки. Связь катода DM807 с JP814 видна предположительно на кадрах 20 и 37. Данные по соседнему диоду сюда не относятся.</p></div>
  <div class="card"><h2>Что проверять в сервисе</h2>
  <ol><li>После подтверждения безопасного состояния восстановить обе стороны DM807, узел JP814 и цепи CP815 по плате. Отделить обрыв подачи от утечки по VCC.</li><li>Восстановить связь CM806, PCM802S и QM801 с питанием контроллера. Не переносить топологию с BN44-00508B.</li><li>Разделить команды включения B5V и B15V и запуск PFC. Сопоставить во времени VCC, разрешение и управление ключами. Общая блокировка пока гипотеза.</li><li>До подмены БП проверить жгуты и нагрузки основной платы, X/Y и адресации. Затем сравнить со штатным эквивалентом. Прежняя перегрузка возможна, текущий сбой повторился и без плат ТВ.</li></ol>

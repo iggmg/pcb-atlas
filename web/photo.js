@@ -97,13 +97,14 @@ const photoMap=(()=>{
       return
     }
     const [a,b,w,h]=bounds
-    const top=frameNo===4&&mode==='front'?85:126
+    const top=mode==='front'?108:126
     const cw=host.clientWidth,ch=host.clientHeight
-    const rw=Math.max(90,cw-38),rh=Math.max(90,ch-top-42)
+    const tools=mode==='archive'?0:host.parentElement.querySelector('.zoom').offsetWidth
+    const rw=Math.max(90,cw-38-tools),rh=Math.max(90,ch-top-42)
     base=Math.min(rw/w,rh/h)
     const goal=p?Math.min(rw/(p.w*2.8),rh/(p.d*2.8),6):base
     scale=Math.max(base,goal)
-    x=cw/2-(p?p.x:a+w/2)*scale
+    x=(cw-tools)/2-(p?p.x:a+w/2)*scale
     y=top+rh/2-(p?p.y:b+h/2)*scale
     draw()
   }
@@ -137,7 +138,8 @@ const photoMap=(()=>{
       img.src=info.file
       paper.append(img)
     }
-    for(const p of points){
+    // Мелкие детали получают приоритет над пересекающимися крупными корпусами.
+    for(const p of points.slice().sort((u,v)=>v.w*v.d-u.w*u.d)){
       const el=document.createElement('button')
       el.type='button';el.className='point';el.dataset.id=p.id;el.dataset.confidence=p.confidence
       const size=Math.min(30,Math.max(12,Math.min(p.w,p.d)*.55))
@@ -145,6 +147,9 @@ const photoMap=(()=>{
       Object.assign(el.style,{left:p.x+'px',top:p.y+'px',width:diameter,height:diameter})
       el.title=p.id+' · '+p.name
       el.setAttribute('aria-label',el.title)
+      const hit=document.createElement('span')
+      Object.assign(hit.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:p.w+'px',height:p.d+'px'})
+      el.append(hit)
       paper.append(el)
     }
     mark()
@@ -152,7 +157,7 @@ const photoMap=(()=>{
   }
 
   function zoom(factor,cx=host.clientWidth/2,cy=host.clientHeight/2){
-    if(mode==='3d'){view?.zoom(factor>1?.77:1.3);return}
+    if(mode==='3d'){view?.zoom(factor>1 ? .77 : 1.3);return}
     const next=Math.max(base*.65,Math.min(Math.max(8,base*3),scale*factor))
     x=cx-(cx-x)*next/scale
     y=cy-(cy-y)*next/scale

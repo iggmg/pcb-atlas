@@ -5,7 +5,7 @@
 </head><body>
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 20H11L16 6L23 33L29 20H37M7 11V5H11M29 35H35V29"/></svg>КОНТУР</div>
 <div class="model">BN44-00442C <small>PB4-DYI <b>·</b> REV 1.2</small></div>
-<nav><button data-page="map" class="on">Плата</button><button data-page="logic">Логика</button><button data-page="case">Диагностика</button><button data-page="log">Журнал</button><button data-page="info">Источники</button></nav>
+<nav><button data-page="map" class="on">Плата</button><button data-page="logic">Логика</button><button data-page="case">Диагностика</button><button data-page="trace">VCC</button><button data-page="log">Журнал</button><button data-page="info">Источники</button></nav>
 <button class="issue" data-page="case"><i></i> Не включается</button></header>
 <noscript><h1>Блок питания плазменного телевизора</h1><p>Опасное напряжение. Работы только для специалиста. <a href="atlas.html">Открыть каталог без скриптов</a></p></noscript>
 <main id="map">
@@ -24,11 +24,11 @@
 <div id="frameTools" hidden><select id="frame" aria-label="Фото"></select></div>
 <div class="zoom"><button id="plus" title="Увеличить">+</button><button id="minus" title="Уменьшить">−</button><button id="fit" title="Вписать в экран">⛶</button><button id="aim" title="К выбранной позиции">◎</button></div>
 <button id="glb" title="Скачать 3D-модель в относительном масштабе">↓ GLB</button>
-<div class="hint" id="hint">Вращайте плату · Колесо для масштаба · Нажмите на деталь</div>
+<button class="traceLink" data-page="trace">VCC <b>0,6 В</b> ↗</button><div class="hint" id="hint">Вращайте плату · Колесо для масштаба · Нажмите на деталь</div>
 </div><div id="rails"></div></section>
 <aside class="inspector" id="detail"></aside>
 </main>
 <article id="content" hidden></article>
 <footer><span><b>⚠</b> Опасное напряжение и остаточный заряд. Измерения и ремонт — только в сервисе.</span><a href="atlas.html" target="_blank">Каталог HTML ↗</a></footer>
 <script src="web/data.js"></script><script src="web/core.js"></script><script src="vendor/engine.js"></script>
-<script src="web/model.js"></script><script src="web/map.js"></script><script src="web/photo.js"></script><script src="web/app.js"></script></body></html>
+<script src="web/model.js"></script><script src="web/map.js"></script><script src="web/photo.js"></script><script src="web/trace.js"></script><script src="web/app.js"></script></body></html>

@@ -6,6 +6,7 @@ function boardView(host,parts,select) {
   renderer.setPixelRatio(Math.min(2,devicePixelRatio)); renderer.toneMapping=T.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.09
   const canvas=renderer.domElement
+  canvas.addEventListener('webglcontextlost',()=>{ if(!host.hidden)setMode('front'); $('[data-mode="3d"]').disabled=true })
   host.append(canvas)
   const controls=new T.OrbitControls(camera,canvas)
   controls.minDistance=570;controls.maxDistance=8500;controls.maxPolarAngle=Math.PI*.91
@@ -58,7 +59,21 @@ function boardView(host,parts,select) {
       c.strokeRect(x-w/2-5,y-d/2-5,w+10,d+10)
       c.fillStyle='#ffeccc';c.font='bold 13px monospace';c.fillText(id,x-w/2,y+d/2+18)
     }
-    c.font='bold 28px monospace'
+    // Bake contact shadows into the synthetic substrate, leaving the photographs untouched.
+    c.save()
+    for(const a of parts){
+      if(['jumper','pad'].includes(a.kind))continue
+      c.shadowColor='rgba(28,13,6,.64)'
+      c.shadowBlur=Math.min(26,a.h*.16)
+      c.shadowOffsetX=Math.min(19,a.h*.1);c.shadowOffsetY=-Math.min(31,a.h*.15)
+      c.fillStyle='#53351c'
+      c.beginPath()
+      if(a.kind==='cap'&&a.w===a.d)c.arc(a.x,a.y,a.w*.45,0,7)
+      else c.rect(a.x-.46*a.w,a.y-.46*a.d,.92*a.w,.92*a.d)
+      c.fill()
+    }
+    c.restore()
+    c.fillStyle='#ffeccc';c.font='bold 28px monospace'
     c.fillText('PB4-DYI  /  BN44-00442C',172,545);c.fillText('Vs',1200,617);c.fillText('Va',1745,1260)
     c.font='bold 19px monospace';c.fillText('DONG YANG E.P',1075,1232);c.fillText('MICOM CHECK',1500,2035)
     for(const [x,y] of [[145,517],[1060,510],[1781,2142],[157,842],[1580,825],[1406,1304],[1760,1935]]){
@@ -84,11 +99,17 @@ function boardView(host,parts,select) {
       box(g,tin,0,10,0,w,15,d)
       for(let j=0;j<6;j++)box(g,steel,(j-2.5)*(w-8)/5,h/2,0,7,h,d)
       box(g,tin,-w*.36,h*.48,0,9,h*.95,d)
+      if(id==='H/S801S'){
+        box(g,tin,0,h+2,0,w,7,d,3)
+        label(g,'BN44-00442C',0,h+7,0,w*.89,37)
+      }
       for(let j=-1;j<2;j++)cyl(g,steel,-w/2,h*.47,d*.32*j,14,12,'x',12)
     }else if(k==='transformer'||id.startsWith('LP80')){
       box(g,carbon,0,h*.47,0,w,h*.8,d,11)
-      box(g,'#151516',0,h*.85,0,w*.88,h*.31,d*.86,12)
-      box(g,cream,0,h*.7,0,w*.6,h*.6,d*.57,22)
+      box(g,'#151516',0,h*.73,0,w*.88,h*.22,d*.86,12)
+      box(g,cream,0,h*.75,0,w*.6,h*.62,d*.56,22)
+      if(id==='F-14')for(let t=-4;t<=4;t++)box(g,copper,-w*.2+t*7,h*1.06,0,5,7,d*.42,2)
+      if(id==='TM801S')for(let t=-4;t<=4;t++)box(g,'#e8c16b',t*12,h*1.06,0,1,2,d*.43)
       if(id.startsWith('LP'))box(g,ivory,0,h*.55,0,w*.44,h*.92,d,9)
       else {
         for(const s of [-1,1])box(g,carbon,0,h*.65,s*d*.39,w,h*.7,d*.19,8)
@@ -129,7 +150,7 @@ function boardView(host,parts,select) {
     }else if(k==='pot'){
       box(g,ivory,0,h/2,0,w,h,d,4);cyl(g,tin,0,h,0,w*.35,6);box(g,black,0,h+3,0,w*.6,2,4)
     }else{
-      const col=id==='SH801S'?steel:/^CX|^C[PS]/.test(id)?'#315aad':/^R/.test(id)?ivory:carbon
+      const col=id==='SH801S'?steel :id==='F-15'||id==='CX802S'?'#315aad':id==='CP801S'?ivory:/^C/.test(id)?'#a83d27':/^R/.test(id)?ivory:carbon
       box(g,col,0,h/2,0,w,h,d,Math.min(w/6,5))
       if(id==='SH801S')for(let j=0;j<7;j++)for(let n=0;n<3;n++)cyl(g,carbon,0,h*.27+n*h*.24,(j-3)*d*.136,10,w+2,'x',10)
     }
@@ -176,5 +197,10 @@ function boardView(host,parts,select) {
   new ResizeObserver(resize).observe(host);resize();reset()
   return {focus,reset,resize,zoom(factor){
     camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);controls.update();draw()
-  },exportGLB:async()=>new T.GLTFExporter().parseAsync(root,{binary:true})}
+  },exportGLB:async()=>{
+    const rel=root.clone()
+    rel.scale.setScalar(1/1740)
+    rel.userData={units:'Relative only. Board width normalized to one. No measured dimensions.',source:'Photo 04. Illustrative component envelope model.'}
+    return new T.GLTFExporter().parseAsync(rel,{binary:true})
+  }}
 }
