@@ -1,0 +1,78 @@
+.dmm{--dm-edge:#354652;--dm-gold:#ffc65d}
+.dmm-head,.dmm-tabs,.dmm-row,.dmm-actions,.dmm-preset,.dmm-toolbar,.dmm-pick,.dmm-fact,.dmm-mobile{display:flex;align-items:center;gap:8px}
+.dmm-head,.dmm-toolbar,.dmm-fact,.dmm-pick{justify-content:space-between}
+.dmm-head{margin-bottom:22px;flex-wrap:wrap}
+.dmm-head h1{margin-top:5px}
+.dmm-head .micro,.dmm-safe{color:var(--mint)}
+.dmm-safe{padding:7px 12px;border:1px solid #376254;background:#163533;border-radius:7px;font-size:13px}
+.dmm-layout{display:grid;grid-template-columns:minmax(0,1fr) 326px;align-items:start;gap:16px}
+.dmm-main,.dmm-settings,.dmm-doc{border:1px solid var(--dm-edge);border-radius:12px;overflow:hidden;background:#141d25;min-width:0}
+.dmm-tabs{background:#101820;padding:10px;gap:4px}
+.dmm-tabs button,.dmm-row button,.dmm-pick button,.dmm-mobile button{white-space:nowrap;padding:8px 11px;font-size:13px;border-radius:6px;border:1px solid transparent;color:#afc2cf}
+.dmm-tabs button{font-weight:600;flex:1}
+.dmm-tabs button.active,.dmm-mobile button.active{background:#243e3e;color:var(--mint)}
+.dmm-row button,.dmm-pick button{border-color:var(--dm-edge);background:#11171e;font:600 14px var(--mono)}
+.dmm-row button.active{background:#403327;border-color:#956337;color:var(--dm-gold)}
+.dmm-row{gap:5px}
+.dmm-toolbar{padding:15px 18px;flex-wrap:wrap}
+#dmm-svg{display:block;width:100%;background:radial-gradient(ellipse at 50% 42%,#354653,#13212b 80%);font:600 14px var(--mono);user-select:none}
+#dmm-svg text{font-family:var(--mono)}
+#dmm-svg [data-meter-grip]{cursor:grab;touch-action:none}
+#dmm-svg [data-meter-pin],#dmm-svg [data-meter-dial],#dmm-svg [data-meter-jack],#dmm-svg [data-meter-mode]{cursor:pointer}
+#dmm-svg [data-meter-pin]:hover>rect:last-child,#dmm-svg [data-meter-mode]:hover rect{fill:#51ffc535}
+#dmm-svg [data-meter-grip]:hover,#dmm-svg [data-meter-dial]:hover{filter:brightness(1.18)}
+.dmm-settings{padding:18px}
+.dmm-settings .kicker{display:block}
+.dmm-settings select{min-height:37px}
+.dmm-preset,.dmm-actions{flex-wrap:wrap;margin-top:11px;gap:6px}
+.dmm-preset .chip{font:12px var(--mono);padding:7px}
+.dmm-preset .active{color:var(--mint);border-color:#418276;background:#1a3535}
+.dmm-leads{margin:15px 0;padding-top:12px;border-top:1px solid var(--dm-edge)}
+.dmm-leads .line .kicker{margin:0}
+.dmm-pick{margin:8px 0}
+.dmm-pick button{min-width:116px;text-align:left;font-size:13px}
+.dmm-pick i{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:50%;margin-right:7px;background:#080e14;border:1px solid #97aab7}
+.dmm-pick [data-meter-lead=red] i{background:#f1453e;border-color:#f77264}
+.dmm-pick button.active{border-color:#a1bdc7;color:#fff}
+.dmm-pick button.active[data-meter-lead=red]{border-color:#d34f48}
+#dmm-result{background:#152c2c;color:var(--mint);border:1px solid #335951;border-radius:8px;padding:14px}
+#dmm-result.caution{color:var(--dm-gold);background:#30251e;border-color:#725435}
+#dmm-result strong{font:600 32px var(--mono)}
+#dmm-result p{font-size:13px;margin:7px 0}
+.dmm-fact{border-top:1px solid #5e807658;line-height:1.35;padding-top:7px;margin-top:8px;font-size:12px;color:#acc7bf}
+.dmm-fact b{font:600 13px var(--mono);color:#f3f6f8;white-space:nowrap}
+.dmm-actions>*{flex:auto}
+.dmm-actions .primary{width:100%;margin:2px 0}
+.dmm-warning,.dmm-doc{margin-top:14px;padding:12px 16px}
+.dmm-warning{background:#2a241e;border-left:3px solid #d6974f;color:#f9d5a4;font-size:13px}
+.dmm-doc summary{cursor:pointer;font-weight:600}
+.dmm-doc p,.dmm-doc table{font-size:13px;margin-top:10px}
+.dmm-mobile{display:none}
+@media(max-width:1110px){
+ .dmm-layout{grid-template-columns:minmax(0,1fr) 296px}
+ .dmm-settings{padding:12px}
+ .dmm-row button{padding:7px}
+ .dmm-toolbar{padding:12px}
+ .dmm-tabs button{font-size:12px}
+}
+@media(max-width:920px){
+ .dmm-layout{grid-template-columns:minmax(0,1fr)}
+ .dmm-settings{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+ .dmm-leads{margin:0;padding:0;border:0}
+ .dmm-actions{margin:0}
+}
+@media(max-width:590px){
+ .dmm-head{margin-bottom:12px}
+ .dmm-head h1{font-size:23px}
+ .dmm-safe{font-size:11px}
+ .dmm-settings{display:block}
+ .dmm-tabs{padding:6px;gap:1px}
+ .dmm-tabs button{padding:7px 3px;font-size:11px}
+ .dmm-mobile{display:flex;justify-content:center;padding:6px;gap:4px}
+ .dmm-mobile button{font-size:12px}
+ .dmm-leads,.dmm-actions{margin:12px 0}
+ .dmm-row button{font-size:13px;padding:8px}
+ .dmm-layout{gap:10px}
+ .dmm-toolbar{padding:8px}
+ #dmm-svg{max-height:68vh}
+}

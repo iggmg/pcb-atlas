@@ -23,7 +23,7 @@ function inspect(){
  const pinlist=port?`<div class="block"><div class="line"><div class="kicker">Контакты · DC</div><span class="text">отн. GND</span></div>${port.pins.map((s,i)=>`<button class="pin ${s===focusRail?'active':''}" data-pin="${s}"><span>${String(i+1).padStart(2,'0')}</span><b>${s}</b><span class="${s==='Vs'||s==='Va'?'warn':s==='GND'?'text':'read'}">${B.rails[s]?M.volts(s):s==='GND'?'0 В':'сигнал'}</span></button>`).join('')}<div class="text">${port.order}</div></div>`:''
  const r=B.rails[focusRail]
  $('#detail').innerHTML=`<div class="line"><span class="micro">${B.zones[p.zone]}</span><span class="badge ${p.confidence}">${readStatus[p.confidence]}</span></div><h1>${p.id}</h1><h2>${esc(p.name)}</h2>
- <div class="tools">${(DB.public&&p.side==='front')?'':`<button class="chip" data-photo="${p.photo}">Фото ${p.photo} ↗</button>`}<button class="chip" data-note="${p.id}">＋ Запись</button>${p.side==='back'?'<button class="chip" data-sc-pan="'+p.id+'">На панораму</button>':''}${JSON.stringify(DB.nets).includes('"'+p.id+'"')?'<button class="chip" data-circuit="'+p.id+'">Схема</button>':''}${C.trace.includes(p.id)?'<button class="chip" data-page="trace">Схема VCC</button>':''}</div>
+ <div class="tools">${!DB.photos.some(f=>f.id===p.photo)?'':`<button class="chip" data-photo="${p.photo}">Фото ${p.photo} ↗</button>`}<button class="chip" data-note="${p.id}">＋ Запись</button>${['CN801','CN802'].includes(p.id)?'<button class="chip" data-measure="'+p.id+'">Щупы ↗</button>':''}${p.side==='back'?'<button class="chip" data-sc-pan="'+p.id+'">На панораму</button>':''}${JSON.stringify(DB.nets).includes('"'+p.id+'"')?'<button class="chip" data-circuit="'+p.id+'">Схема</button>':''}${C.trace.includes(p.id)?'<button class="chip" data-page="trace">Схема VCC</button>':''}</div>
  ${pinlist}${focusRail&&port?.pins.includes(focusRail)?block(focusRail,r?M.volts(focusRail)+' · '+M.fmt(r.a)+' А. '+r.desc:B.signals[focusRail]):''}
  ${reads.length?block('Из протокола',reads.map(a=>a[1]+'  '+a[3]).join('  ·  ')):''}
  ${port?'':block('Маркировка',p.mark)+block('Характеристики',p.spec)}
@@ -71,17 +71,24 @@ document.addEventListener('click',e=>{
  const d=btn.dataset
  if(d.id)select(d.id,!btn.classList.contains('point'))
  if(d.go)select(d.go)
- if(d.mode)setMode(d.mode)
- if(d.photo)setMode('archive',Number(d.photo))
+ if(d.mode){setMode(d.mode);history.replaceState(null,'',d.mode==='archive'?'#photos':'#map')}
+ if(d.photo){if(page!=='map')navigate('map');setMode('archive',Number(d.photo))}
  if(d.pin||d.rail){if(d.rail)select(B.rails[d.rail].port);focusRail=d.pin||d.rail;inspect()}
  if(d.page)navigate(d.page)
+ if(d.measure)navigate('meter',d.measure)
  if(d.scPan)navigate('panorama',d.scPan)
  if(d.circuit)navigate('schematic',d.circuit)
  if(d.note)navigate('log')
 })
 
-window.addEventListener('DOMContentLoaded',()=>{renderList();inspect();setMode(mode)
+function route(){
  const hash=location.hash.slice(1)
- if(['logic','case','trace','info','log','bench','schematic','panorama','copper'].includes(hash))navigate(hash)
- if(hash.startsWith('part/')){try{select(decodeURIComponent(hash.slice(5)))}catch{}}
-})
+ if(hash==='photos'){navigate('map');setMode('archive');history.replaceState(null,'','#photos');return}
+ if(hash.startsWith('part/')){
+   try{const id=decodeURIComponent(hash.slice(5));if(lookup(id)){if(page==='map'&&!view&&mode==='3d'&&lookup(id).side==='front')setMode(mode);select(id);return}}catch{}
+ }
+ const known=all('nav button').some(el=>el.dataset.page===hash)
+ navigate(known?hash:'map')
+}
+window.addEventListener('DOMContentLoaded',()=>{renderList();inspect();route()})
+window.addEventListener('hashchange',route)

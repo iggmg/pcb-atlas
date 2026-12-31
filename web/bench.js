@@ -31,7 +31,7 @@ function benchPage(){
  <div id="wave"></div>
  <div class="line"><span class="text">Курсор</span><input type="range" id="scrub" min="0" max="1200" step="2" value="1200" aria-label="Курсор времени"><b id="cursorMs"></b></div></div>
  <div class="benchFacts" id="facts"></div><div class="summary"><div class="micro">РЕЗУЛЬТАТ МОДЕЛИ</div><h3 id="result"></h3><p id="assumption"></p></div>
- <div class="tools"><button class="chip" id="traceCSV">↓ Сигналы CSV</button><button class="chip" data-page="trace">Разбор VCC</button><button class="chip" data-page="case">Измерения</button></div>
+ <div class="tools"><button class="chip" id="traceCSV">↓ Сигналы CSV</button><button class="chip" data-page="trace">Разбор VCC</button><button class="chip" data-page="case">Измерения</button><button class="chip" data-measure="bench">Щупы на стенде ↗</button></div>
  </section></div>
  <details class="benchBox" open><summary>События модели</summary><div id="events"></div></details>
  <details class="benchBox"><summary>Назначение кабелей и границы расчёта</summary><p>Это виртуальный стенд. Команды меняют только математическую модель. Цвета проводов и их изгибы условны. Не повторяйте комбинации на реальном оборудовании.</p>

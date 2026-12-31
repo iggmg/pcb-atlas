@@ -10,7 +10,14 @@ function navigate(to,id){
  if(location.hash!=='#'+to)history.replaceState(null,'','#'+to)
  $('#map').hidden=to!=='map';article.hidden=to==='map';window.scrollTo(0,0)
  all('nav button').forEach(a=>a.classList.toggle('on',a.dataset.page===to))
+ const active=$('nav button.on')
+ if(active)active.closest('nav').scrollLeft=active.offsetLeft-(active.closest('nav').clientWidth-active.clientWidth)/2
+ if((to==='map'||to==='bench')&&!view&&mode==='3d')setMode('3d')
  if(to==='map'){view?.resize();return}
+ if(to==='meter'){meterPage()
+   if(id==='bench'){const e=$('#dmm-state');e.value='bench';e.dispatchEvent(new Event('change',{bubbles:true}))}
+   if(id==='CN802')article.querySelector('[data-meter-job="CN802"]')?.click()
+ }
  if(to==='bench')benchPage()
  if(to==='panorama')panoramaPage(id)
  if(to==='copper')copperPage()
@@ -27,7 +34,7 @@ function diagnosis(){
  <div class="card"><div class="line"><h2>Питание контроллера PFC</h2>${button('B-022','UCC28061')}</div>
  <div class="meter"><strong>0,6 В</strong><span>VCC · вывод 12<br>реле включено</span><div class="bar"></div><div class="line text"><span>0 В</span><span>Порог старта 11,5–13,5 В</span><span>16 В</span></div></div>
  <p>Записанное значение ниже порога запуска. Мультиметр мог пропустить короткий импульс. Пока неизвестно, отсутствует ли подача питания или линия проседает под нагрузкой.</p>
- <div class="tools"><button class="primary" data-page="trace">Разобрать цепь VCC ↗</button></div><div class="path"><span>Связи</span>${button('DM807')}<b>┄?</b>${button('JP814')}<b>→</b>${button('RP839')}<b>→</b>${button('B-022','VCC · 12')}</div>
+ <div class="tools"><button class="primary" data-page="trace">Разобрать цепь VCC ↗</button><button class="chip" data-page="meter">Щупы и мультиметр ↗</button></div><div class="path"><span>Связи</span>${button('DM807')}<b>┄?</b>${button('JP814')}<b>→</b>${button('RP839')}<b>→</b>${button('B-022','VCC · 12')}</div>
  <p>От JP814 через RP839 до VCC есть данные прозвонки. Связь катода DM807 с JP814 видна предположительно на кадрах 20 и 37. Данные по соседнему диоду сюда не относятся.</p></div>
  <div class="card"><h2>Что проверять в сервисе</h2>
  <ol><li>После подтверждения безопасного состояния восстановить обе стороны DM807, узел JP814 и цепи CP815 по плате. Отделить обрыв подачи от утечки по VCC.</li><li>Восстановить связь CM806, PCM802S и QM801 с питанием контроллера. Не переносить топологию с BN44-00508B.</li><li>Разделить команды включения B5V и B15V и запуск PFC. Сопоставить во времени VCC, разрешение и управление ключами. Общая блокировка пока гипотеза.</li><li>До подмены БП проверить жгуты и нагрузки основной платы, X/Y и адресации. Затем сравнить со штатным эквивалентом. Прежняя перегрузка возможна, текущий сбой повторился и без плат ТВ.</li></ol>
@@ -81,11 +88,11 @@ function logbook(){
  list()
 }
 function info(){
- article.innerHTML=headline('04 · ДОКАЗАТЕЛЬСТВА','Откуда взялись данные','Samsung BN44-00442C · PB4-DYI · PCB REV 1.2. Плата предназначена для плазменного телевизора. На сайте доступны фото оборота. Полный архив хранится в закрытом проекте.')+`<div class="layout">
+ article.innerHTML=headline('04 · ДОКАЗАТЕЛЬСТВА','Откуда взялись данные','Samsung BN44-00442C · PB4-DYI · PCB REV 1.2. Плата предназначена для плазменного телевизора. На сайте доступны 5 снимков лицевой стороны и 23 снимка оборота. Полный архив хранится в закрытом проекте.')+`<div class="layout">
  <section class="card"><h2>Границы реконструкции</h2><p>39 кадров, 37 уникальных. На 06 и 12 виден код блока, на 16 отмечено исполнение C. На основной плате в кадре 03 — PS43D450A2XXV. В протоколе указан A2W, поэтому точную модификацию ТВ нужно подтвердить.</p>
  <p>В каталоге ${parts.length} позиций. Включены перемычки и площадки. Коды B- и F- присвоены в проекте. Цвет точки относится к читаемости маркировки. Функции и сети могут оставаться предположительными.</p><p><span class="read">● Читается</span> · <span class="partial">● Частично</span> · ● Неясно</p>
- <p>3D показывает оценочную форму лицевой стороны. Оборот совмещён в панораму, исходные ракурсы открываются отдельно. Геометрия по фото, без масштаба, размеры и скрытые цепи не подтверждены.</p>
+ <p>3D показывает обе стороны и слои меди, пайки и компонентов. Отдельные участки оборота не попали в кадр. Оборот совмещён в панораму, исходные ракурсы открываются отдельно. Геометрия по фото, без масштаба, размеры и скрытые цепи не подтверждены.</p>
  <p>Номиналы выходов взяты из первой колонки на 37–39. Верхняя граница Va читается предположительно. Vs и Va для настройки задаёт этикетка панели. Токи относятся к линиям целиком. Числа на дашборде не являются телеметрией.</p></section>
- <section class="card"><h2>Документация</h2><p><a href="https://www.samsung.com/vn/support/model/PS43D450A2XXV/">Samsung · семейство PS43D450 ↗</a></p><p><a href="${C.ti}">TI UCC28061 · SLUS837A, стр. 3–8 ↗</a></p><p><a href="https://www.scribd.com/document/783432861/Samsung-ps43d450a2w">F82A, аналог B · разделы 4 и 5 ↗</a></p><p><a href="https://www.scribd.com/document/536784470/PN43D450A2DXZA-Troubleshooting-Manual">Fast Track, аналог A · стр. 1–2 ↗</a></p><p>У аналогов есть отличия. CN801.7 на нашем фото 01 обозначен B5V, хотя в разделе проверки звука близкой версии встречается 15 В.</p><p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333">Безопасность · остаточная энергия ↗</a></p><p class="warn">${B.safety}</p></section></div>`
+ <section class="card"><h2>Документация</h2><p><a href="manual.html">Руководство мастера и передача в сервис ↗</a></p><p><a href="https://www.samsung.com/vn/support/model/PS43D450A2XXV/">Samsung · семейство PS43D450 ↗</a></p><p><a href="${C.ti}">TI UCC28061 · SLUS837A, стр. 3–8 ↗</a></p><p><a href="https://www.scribd.com/document/783432861/Samsung-ps43d450a2w">F82A, аналог B · разделы 4 и 5 ↗</a></p><p><a href="https://www.scribd.com/document/536784470/PN43D450A2DXZA-Troubleshooting-Manual">Fast Track, аналог A · стр. 1–2 ↗</a></p><p>У аналогов есть отличия. CN801.7 на нашем фото 01 обозначен B5V, хотя в разделе проверки звука близкой версии встречается 15 В.</p><p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333">Безопасность · остаточная энергия ↗</a></p><p class="warn">${B.safety}</p></section></div>`
 }
 
