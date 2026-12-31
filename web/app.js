@@ -15,6 +15,7 @@ function navigate(to,id){
  if(active)active.closest('nav').scrollLeft=active.offsetLeft-(active.closest('nav').clientWidth-active.clientWidth)/2
  if((to==='map'||to==='bench')&&!view&&mode==='3d')setMode('3d')
  if(to==='map'){view?.resize();return}
+ if(to==='vcc')vccPage()
  if(to==='guide')guidePage(id)
  if(to==='meter'){meterPage()
    if(id==='bench'){const e=$('#dmm-state');e.value='bench';e.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -39,7 +40,7 @@ function navigate(to,id){
 function diagnosis(){
  article.innerHTML=headline('ПРОТОКОЛ','Замеры при запуске',C.summary)+`
  <div class="layout"><section>
- <div class="card"><div class="line"><h2>Питание контроллера PFC</h2>${button('B-022','UCC28061')}</div>
+ <div class="card"><div class="line"><h2>Питание контроллера PFC</h2><a href="#vcc">Ввести замеры →</a>${button('B-022','UCC28061')}</div>
  <div class="meter"><strong>0,6 В</strong><span>VCC · вывод 12<br>реле включено</span><div class="bar"></div><div class="line text"><span>0 В</span><span>Порог старта 11,5–13,5 В</span><span>16 В</span></div></div>
  <p>Записанное значение ниже порога запуска. Мультиметр мог пропустить короткий импульс. Пока неизвестно, отсутствует ли подача питания или линия проседает под нагрузкой.</p>
  <div class="tools"><button class="primary" data-page="trace">Разобрать цепь VCC ↗</button><button class="chip" data-measure="B5V">B5V на мультиметре ↗</button><a href="docs/BN44-00442C-service.pdf" download>Заявка мастеру · PDF ↓</a></div><div class="path"><span>Связи</span>${button('DM807')}<b>┄?</b>${button('JP814')}<b>→</b>${button('RP839')}<b>→</b>${button('B-022','VCC · 12')}</div>
@@ -77,7 +78,7 @@ function logic(){
 }
 function logbook(){
  article.innerHTML=headline('03 · РЕАЛЬНАЯ ПЛАТА','Журнал экземпляра','Вносите данные из сервисных протоколов. Новые записи остаются в этом браузере. Выгрузите их перед сменой устройства.')+`
- <div class="layout"><form class="card" id="entry"><h2>Новая запись</h2>
+ <div class="layout"><form class="card" id="entry"><h2>Новая запись</h2><a href="#vcc">Пошаговая проверка VCC по фото →</a>
  <label>Позиция<select name="part">${options(Object.fromEntries(parts.map(a=>[a.id,a.id])))}</select></label>
  <label>Режим и нагрузка<input name="mode" required maxlength="160" placeholder="Например, дежурный режим"></label>
  <label>Выводы и точка отсчёта<input name="ref" required maxlength="160" placeholder="Указать обе точки"></label>

@@ -64,10 +64,10 @@ function guidePage(id){
  <tr><td>С эталонной нагрузкой блок работает, с модулем ТВ отключается</td><td>Сопоставить фактический пусковой ток модуля с допустимым. Отдельно проверить кабель и способность блока выдержать штатный пусковой ток.</td></tr>
  </tbody></table></div><p>Заключение должно назвать подтверждающий результат и показать устойчивый повторный пуск после ремонта в тех же условиях.</p></details>
  <div class="routeReasons">${['internal','feed','drop','enable','external'].map(cause).join('')}
- <div class="routeReason"><div class="kicker">Для мастера</div><h3>Что передать в сервис</h3><p>Отдельно записать проверку БП и проверку потребителей. Нужны результаты до и после ремонта при одинаковых командах и нагрузке.</p><div class="tools"><a class="primary" download href="docs/BN44-00442C-service.pdf">↓ Заявка PDF</a><button class="chip" data-page="log">Журнал ↗</button></div></div></div>`
+ <div class="routeReason"><div class="kicker">Для мастера</div><h3>Что передать в сервис</h3><p>Отдельно записать проверку БП и проверку потребителей. Нужны результаты до и после ремонта при одинаковых командах и нагрузке.</p><div class="tools"><a class="primary" download href="docs/BN44-00442C-service.pdf">↓ Заявка PDF</a><button class="chip" data-page="vcc">Замеры VCC ↗</button></div></div></div>`
  article.innerHTML=`<section class="routeLab">
  <div class="benchHead"><div><h1>${end?'Возможные причины отказа':'Телевизор не включается'}</h1>${end?'':'<p>Запрос запуска есть. Выходы B5V и B15V остались на нуле.</p>'}</div>
- <div class="tools">${end?'<button class="chip" data-step="0">К началу</button>':'<button class="primary" data-step="7">Возможные причины ↗</button>'}</div></div>
+ <div class="tools"><button class="primary" data-page="vcc">Ввести замеры VCC →</button>${end?'<button class="chip" data-step="0">К началу</button>':'<button class="chip" data-step="7">Возможные причины ↗</button>'}</div></div>
  <div class="routeSteps">${steps.map((a,i)=>`<button data-short="${['A5V','PS_ON','Выходы','VCC','Подача','Ключи','ТВ'][i]}" data-step="${i}" class="${a.color}" aria-current="${n===i?'step':'false'}"><b>0${i+1}</b><span>${a.label}</span></button>`).join('')}</div>
  <div class="routeSafety"><b>⚠ В протоколе 316 В.</b> Возможен остаточный заряд. Работы внутри ТВ — только для специалиста.</div>
  ${end?`<p class="routeIntro">Блок не дал B5V и B15V даже отдельно от телевизора. Сначала нужно подтвердить условия запуска и понять, появляется ли VCC до снятия команды. Для замены конкретной детали данных пока нет.</p>${final}`:

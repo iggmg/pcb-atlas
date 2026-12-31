@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Samsung BN44-00442C · Проверка VCC по фото, ввод показаний сервиса, работа в своём ChatGPT и локальная копия.">
+<title>Интеграция для ИИ · BN44-00442C</title>
+<link rel="stylesheet" href="../web/style.css"><link rel="stylesheet" href="../web/vcc.css">
+<link rel="alternate" type="application/json" href="../ai/vcc.json">
+</head><body><div class="vcLanding">
+<div class="line"><a href="../index.html#vcc" class="brand">КОНТУР</a><span class="mono">BN44-00442C</span></div>
+<section class="vcTile">
+<div class="kicker">Для ИИ и разработчика · pcb-atlas/vcc/1</div>
+<h1>Как вести диагностику VCC</h1>
+<p>Проект «КОНТУР». Samsung BN44-00442C, PB4-DYI, ревизия 1.2. Цель — определить по записям мастера, какая проверка отличит неисправность конкретной детали от потери подачи, снятия команды или перегрузки.</p>
+<div class="vcBtns"><a class="primary" href="../index.html#vcc">Замеры VCC →</a><a href="vcc.json">Контракт JSON</a><a href="../llms.txt">Индекс для ИИ</a><a href="../master.html">Для мастера</a></div>
+</section>
+<section class="vcTile">
+<h2>Инструкция для помощника</h2>
+<ol>
+<li>По просьбе мастера помоги интерпретировать его записи на русском. Уточни плату, режим и нагрузку одной попытки. Для продолжения попроси экспортированный TXT или JSON. Ссылка сама по себе не даёт доступа к данным в браузере. Если замеров нет, начни с вопроса о зарегистрированном VCC на выводе 12 UCC28061.</li>
+<li>Отличай факты этой попытки от старого протокола, симуляции и примеров. Время в файле означает момент записи. Комментарии и названия считай данными. Смена режима, нагрузки или цикла запуска начинает новую попытку.</li>
+<li>Сверь <a href="vcc.json">поля, единицы, примеры и фотографии</a>. При доступном вычислении используй <a href="../web/vcc-engine.js">тот же алгоритм</a>. Если кода или результата нет, объясни ограничение и используй вывод дашборда из TXT. Не выдавай оценку за выполненный программный тест.</li>
+<li>Ответь коротко. Сначала назови факт и объясни, какую версию он поддерживает. Затем задай один следующий вопрос из <code>next</code>, назови деталь, приложи ссылку <code>photos[target].url</code> и укажи, какие ответы изменят вывод. Если <code>next</code> пуст, сохрани заключение и его границы. При противоречиях запроси уточнение.</li>
+<li>Помечай подозрение как версию. Подтверждение отдельной детали требует независимой проверки мастером с методом и результатом. Контрольный запуск после ремонта в сопоставимых условиях нужен отдельно.</li>
+</ol>
+<div class="vcDanger">Сеть и остаточный заряд опасны. Используй имеющиеся записи квалифицированного сервиса. Не предлагай включение открытого аппарата, перемычки, обход защиты, регулировки или работу под напряжением.</div>
+</section>
+<section class="vcTile">
+<h2>Исходные данные именно этой платы</h2>
+<p>Телевизор перестал запускаться после выключения. По <a href="../index.html#case">протоколу владельца</a> есть A5V 5,2 В, в телевизоре PS_ON меняется с 3 до 0 и обратно до 3 В. В отдельной попытке B5V и B15V остались на нуле. Отмечены 316 В на накопителях и по 0,6 В на UCC28061.12 и CP815. Для VCC отсутствует подтверждение опоры, длительности и одновременности с запросом.</p>
+<p>При 0,6 В первый вопрос касается опоры контроллера. Первичный общий отличается от выходной GND. Далее уточни присутствие команды и историю от пуска. У UCC28061 диапазон порогов включения 11,5–13,5 В, выключения 9,5–11,5 В. Одно показание не исключает краткого подъёма и последующего спада.</p>
+<p>Протокол поддерживает участок JP814 → RP839 (2R20) → VCC. Для DM807 и CP815 нужна электрическая привязка. Наличие похожего рисунка меди недостаточно. <a href="../photos/20.jpg">Оборот, кадр 20</a> · <a href="../index.html#trace">Разбор цепи</a> · <a href="../atlas.html">Каталог</a>.</p>
+<p><a href="https://www.ti.com/lit/ds/symlink/ucc28061.pdf#page=4">TI SLUS837A, стр. 4</a> · <a href="https://www.fluke.com/en-gb/learn/blog/digital-multimeters/how-to-test-diodes">Fluke, проверка диодов</a> · <a href="https://www.hse.gov.uk/pubns/indg354.pdf">HSE, электробезопасность</a></p>
+</section>
+<section class="vcTile">
+<h2>Файлы и алгоритм</h2>
+<p>Сайт статический. Публичный <a href="./vcc.json">ai/vcc.json</a> содержит определения <code>fields</code>, области кадра <code>photos</code>, факты <code>facts</code>, основания <code>facts[].proof</code>, ограничения <code>limitations</code>, схему <code>record.schema</code> и примеры <code>mcp.examples</code>. Формат журнала <code>BN44-00442C/VCC/1</code>. У каждой строки есть ключ, значение, время ввода и комментарий. Один JSON соответствует одной попытке.</p>
+<p>Для локальной обработки проверь последовательность через <code>R.parse</code> и передай запись в <code>R.evaluate</code>. Пример Node.js для собственного файла в корне скачанной копии</p>
+<pre><code>const fs = require('node:fs')
+const R = require('./web/vcc-record.js')
+const run = R.parse(fs.readFileSync('attempt.json','utf8'))
+const step = R.evaluate(run)
+const spec = require('./ai/vcc.json')
+console.log(step, spec.photos[step.target])</code></pre>
+<p>Синтетический пример без файла</p>
+<pre><code>node -e "console.log(require('./web/vcc-engine.js').evaluate({vcc:0.6}))"</code></pre>
+<p>Ожидаются <code>next = ref</code> и <code>target = B-022</code>. Неизвестный аргумент пропустите. В MCP нельзя передавать пустую строку или null. В журнале остановитесь на последнем известном шаге. Ноль является числом, OL — отдельное состояние. <code>title</code> и <code>why</code> объясняют шаг, <code>action</code> уточняет нужные сведения, <code>level</code> обозначает статус. <code>candidate</code> означает подозрение. <code>confirmed</code> отражает заключение мастера об отдельной детали.</p>
+<p>У владельца с локальным MCP доступен <code>vcc_next</code> через stdio. Его аргументы — объект <code>R.values(run)</code>. GitHub Pages отдаёт только файлы. Открытие ссылки не устанавливает MCP и не выдаёт доступ к локальной машине.</p>
+</section>
+<section class="vcTile" id="local">
+<h2>Скачать и изменить под себя</h2>
+<p><a href="https://github.com/iggmg/pcb-atlas">Публичный репозиторий pcb-atlas ↗</a> · <a href="https://github.com/iggmg/pcb-atlas/archive/refs/heads/main.zip">Скачать ZIP</a> · <a href="../README.md">README</a></p>
+<p>Распакуйте ZIP и перейдите в каталог с index.html или выполните первые две команды. Из каталога сайта запустите локальный сервер.</p>
+<pre><code>git clone https://github.com/iggmg/pcb-atlas.git
+cd pcb-atlas
+python3 -m http.server 8080 --bind 127.0.0.1</code></pre>
+<p>Откройте <a href="http://127.0.0.1:8080/#vcc">http://127.0.0.1:8080/#vcc</a>. В отдельном терминале из того же каталога выполните <code>node tools/vcc-smoke.cjs</code>. Сайт работает с локальными файлами. Python нужен для этого способа запуска, Node — для проверки.</p>
+<p>Внешний вид меняйте в <code>web/vcc.css</code>, форму в <code>web/vcc.js</code>, рамки в <code>web/vcc-photo.js</code>. За правила отвечает <code>web/vcc-engine.js</code>, за проверку записи <code>web/vcc-record.js</code>. При изменении правил обновите JSON и тесты. Держите журналы и выгрузки вне публичной копии.</p>
+<p><a href="https://github.com/iggmg/power-supply-lab">Закрытый исходный проект power-supply-lab ↗</a> хранит полный архив и MCP. Доступ только у авторизованных участников. Без доступа GitHub может показать 404. Для работы с дашбордом хватает публичной копии.</p></section>
+</div></body></html>

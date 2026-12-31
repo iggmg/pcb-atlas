@@ -1,0 +1,17 @@
+.vcp { --vcp-mark:#70ffe1; margin:0; min-width:0; color:#eef9ff; border:1px solid #32495a; border-radius:14px; background:#0d1b25; overflow:hidden; container-type:inline-size }
+.vcp-uncertain { --vcp-mark:#ffc373 }
+.vcp-stage { position:relative; overflow:hidden; background:#060f16; height:clamp(262px,54cqw,372px) }
+.vcp-stage svg { display:block; width:100%; height:100%; overflow:visible; color:var(--vcp-mark); transform-origin:center }
+.vcp:has(input:checked) .vcp-stage svg { transform:scale(1.47) rotate(var(--vcp-turn)) }
+.vcp-stage small { display:none; position:absolute; right:9px; bottom:9px; padding:5px 8px; border-radius:6px; color:white; background:#06151fee; font:600 12px/1.25 ui-monospace,monospace }
+.vcp:has(input:checked) .vcp-stage small { display:block }
+.vcp-stage span { position:absolute; top:9px; right:9px; border-radius:6px; padding:6px 9px; background:#06151fee; color:#f0f9ff; font:600 12px/1.25 ui-monospace,monospace }
+.vcp-stage span:first-of-type { right:auto; left:9px; color:var(--vcp-mark); font-size:14px }
+.vcp figcaption { padding:13px 15px; color:#b5c9d9; font-size:14px; line-height:1.48; text-align:left }
+.vcp figcaption strong { display:block; color:#f4fbff; font-size:16px; margin-bottom:3px }
+.vcp-actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 13px 13px }
+.vcp-actions :is(a,label) { display:inline-flex; position:relative; align-items:center; justify-content:center; flex:auto; min-height:44px; padding:0 9px; color:#cae2f5; background:#172a38; border:1px solid #355368; border-radius:8px; text-decoration:none; cursor:pointer; font:600 13px/1.2 system-ui,sans-serif }
+.vcp-actions label { color:#70ffe1; background:#103730; border-color:#267464 }
+.vcp-actions input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.vcp-actions :is(label,a):is(:hover,:focus-within) { border-color:#affff4; color:white }
+.vcp-actions input:not(:checked)~span:last-child,.vcp-actions input:checked+span { display:none }

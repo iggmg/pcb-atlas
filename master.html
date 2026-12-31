@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Samsung BN44-00442C · Проверка VCC по фото, ввод показаний сервиса, работа в своём ChatGPT и локальная копия.">
+<title>Мастеру и ChatGPT · BN44-00442C</title>
+<link rel="stylesheet" href="web/style.css"><link rel="stylesheet" href="web/vcc.css">
+<link rel="alternate" type="application/json" href="ai/vcc.json">
+</head><body><div class="vcLanding">
+<div class="line"><a href="index.html#vcc" class="brand">КОНТУР</a><span class="mono">BN44-00442C</span></div>
+<section class="vcTile">
+<div class="kicker">Samsung · PB4-DYI · REV 1.2</div>
+<h1>Диагностика по фото</h1>
+<p>Введите результаты одной попытки запуска. Дашборд выделит узел на фотографии и объяснит следующий шаг. Доступ открыт без регистрации.</p>
+<div class="vcDanger">В протоколе 316 В. Опасен остаточный заряд. Внутренние проверки выполняет только квалифицированный специалист.</div>
+<div class="vcBtns"><a class="primary" href="index.html#vcc">Открыть замеры VCC →</a><a class="chip" href="index.html#case">Протокол владельца</a><a href="manual.html">Руководство</a></div>
+</section>
+<section class="vcTile">
+<h2>Как работать в своём ChatGPT</h2>
+<ol>
+<li>Откройте <a target="_blank" rel="noreferrer" href="https://chatgpt.com/">свой чат ↗</a>. Вставьте текст из поля ниже. Если у чата есть доступ к вебу, он сможет прочитать документацию.</li>
+<li>В разделе «Замеры VCC» укажите условия и вносите показания. При смене нагрузки начните новую попытку.</li>
+<li>В меню «Передать · ChatGPT» проверьте текст, скопируйте в чат или приложите TXT. Текст содержит контекст и работает без чтения сайта. При необходимости приложите кадр из дашборда.</li>
+</ol>
+<textarea id="intro" aria-label="Вводный запрос для ChatGPT" readonly rows="5">Изучи документацию по https://iggmg.github.io/pcb-atlas/ai/ и работай со мной по проекту BN44-00442C на русском. Начни с VCC. Укажи один следующий вопрос, его смысл и ссылку на фото. Не подставляй старые значения в мою попытку. Если ссылка недоступна, попроси TXT из дашборда.</textarea>
+<div class="vcBtns"><button class="primary" id="copy">Скопировать запрос</button><a href="ai/index.html">Документация для ИИ ↗</a></div>
+<p id="copied" role="status"></p></section>
+<section class="vcTile"><h2>Перенос и своя копия</h2>
+<p>Записи остаются в текущем браузере. Для продолжения на другом устройстве сохраните попытку в JSON и откройте через «↑ JSON». Сама ссылка не передаёт показаний.</p>
+<div class="vcBtns"><a href="https://github.com/iggmg/pcb-atlas">Публичный код ↗</a><a href="https://github.com/iggmg/pcb-atlas/archive/refs/heads/main.zip">↓ ZIP проекта</a><a href="ai/index.html#local">Запуск и правки</a></div>
+</section></div>
+<script>
+document.querySelector('#copy').onclick=async()=>{
+ const field=document.querySelector('#intro'), note=document.querySelector('#copied')
+ try{await navigator.clipboard.writeText(field.value);note.textContent='Скопировано. Вставьте запрос в свой чат.'}
+ catch{field.focus();field.select();note.textContent='Текст выделен. Скопируйте его на устройстве.'}
+}
+</script>
+</body></html>

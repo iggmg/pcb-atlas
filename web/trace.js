@@ -11,7 +11,7 @@ function tracePage(){
   ['CP815','0,6 В','На фото одна площадка, вероятно, находится со стороны JP814 до RP839. Совпадение с показанием VCC не доказывает, что это одна точка.']
  ]
  article.innerHTML=headline('05 · РАЗБОР ОТКАЗА','Куда пропало питание PFC','По протоколу на выводе 12 контроллера — 0,6 В. Для устойчивого запуска этого недостаточно. Выберите узел цепи или вывод микросхемы, чтобы увидеть доказательства и ограничения.')+`
- <div class="card diagram"><div class="line"><h2>Участки цепи VCC</h2><span class="text">Функциональный эскиз</span></div>
+ <div class="card diagram"><div class="line"><h2>Участки цепи VCC</h2><button class="primary" data-page="vcc">Ввести замеры VCC →</button></div>
  <div class="legend"><span>Связь из протокола</span><span>По рисунку меди</span><span>Путь неизвестен</span></div>
  <div class="network">${stages.map(([id,val],i)=>`<button type="button" class="term t${i}" data-node="${i}"><small>${i===6?'VCC · 12':i===7?'ОТВЕТВЛЕНИЕ':('0'+(i+1))}</small><b>${i===6?'UCC28061':id}</b><em>${val}</em></button>`).join('')}</div>
  <div class="traceEvidence" aria-live="polite"></div></div>
