@@ -2,6 +2,9 @@
 function meterPage(){
   const root=document.querySelector('#content')
   const db=DB.board,records=DB.case.measurements
+  const photo=DB.photos?.find(p=>p.id===1&&p.width===1920&&p.height===2560)
+  const rowY=[1045,1102,1158,1213,1265,1317,1368,1419,1471,1520,1571,1618]
+  let compare=false
   const $=s=>root.querySelector(s)
   const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const fmt=n=>String(n).replace('.',','),num=n=>String(n).padStart(2,'0')
@@ -201,12 +204,41 @@ function meterPage(){
     const a=probe('black'),b=probe('red')
     return `<g pointer-events="none">${a.c}${b.c}</g>${a.p}${b.p}`
   }
+  function compareLabels(result){
+    const available=state.job==='CN801'&&!!photo,active=available&&compare
+    $('#dmm-ref-toggle').hidden=!available
+    $('#dmm-ref-toggle').setAttribute('aria-expanded',String(active))
+    $('#dmm-ref-toggle').textContent=active?'Скрыть фото 01':'Сверить с фото 01'
+    $('#dmm-ref').hidden=!active
+    $('.dmm-visual').classList.toggle('split-photo',active)
+    if(!active)return
+    const marked=rowY.map((y,i)=>{
+      const lead=result.bad?'':state.red===i+1?'red':state.black===i+1?'black':''
+      const color=lead==='red'?'#c62123':'#0b1016'
+      const frame=lead?`<rect x="966" y="${y-23}" width="162" height="46" rx="5" fill="none" stroke="white" stroke-width="7"/>
+        <rect x="966" y="${y-23}" width="162" height="46" rx="5" fill="none" stroke="${color}" stroke-width="4"/>
+        <path d="M1128 ${y}h24" stroke="${color}" stroke-width="6"/>
+        <rect x="1140" y="${y-21}" width="68" height="42" rx="9" fill="${color}" stroke="white" stroke-width="3"/>`:''
+      return `<g data-dmm-row="${i+1}" data-dmm-color="${lead}">${frame}${label(1174,y+10,num(i+1),31,lead?'white':'#c5d3de')}</g>`
+    }).join('')
+    $('#dmm-row-markers').innerHTML=marked
+    $('#dmm-ref-note').textContent=result.bad?'Щупы отключены':Object.entries(leadName).filter(([k])=>state[k]).map(([k,name])=>name+' · '+num(state[k])+' '+db.connectors.CN801.pins[state[k]-1]).join('   /   ')||'Щупы сняты'
+  }
   root.innerHTML=`<section class="dmm">
    <div class="dmm-head"><div><div class="micro">МАСТЕР &nbsp; / &nbsp; ТРЕНАЖЁР</div><h1>Виртуальный мультиметр</h1></div><div class="dmm-safe">Только симуляция · без связи с прибором</div></div>
    <div class="dmm-layout">
     <div class="dmm-main">
      <div class="dmm-tabs">${Object.entries(jobs).map(([k,v])=>`<button data-meter-job="${k}">${v}</button>`).join('')}</div>
-     <svg id="dmm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" role="group" aria-label="Мультиметр, два щупа и модель узла"></svg>
+     <div class="dmm-visual">
+       <svg id="dmm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 600" role="group" aria-label="Мультиметр, два щупа и модель узла"></svg>
+       <div id="dmm-ref" hidden>${photo?`<svg viewBox="568 911 673 845" role="img" aria-label="Фото 01 с номерами строк шелкографии CN801">
+         <image href="${safe(photo.file)}" width="1920" height="2560"/>
+         <rect x="1134" y="1008" width="80" height="647" rx="12" fill="#111921" opacity=".88"/>
+         <g id="dmm-row-markers"></g>
+       </svg><b id="dmm-ref-note"></b><p>По надписям, контакты закрыты жгутом. Номера справа относятся к строкам шелкографии.</p>
+       <a href="${safe(photo.file)}" target="_blank" rel="noopener">Фото 01 целиком ↗</a>`:''}</div>
+     </div>
+     <button id="dmm-ref-toggle" aria-controls="dmm-ref" aria-expanded="false" hidden>Сверить с фото 01</button>
      <div class="dmm-mobile"><button data-meter-zoom="0">Обзор</button><button data-meter-zoom="1">Прибор</button><button data-meter-zoom="2">Узел</button></div>
      <div class="dmm-toolbar">
       <div><div class="kicker">Переключатель</div><div class="dmm-row">${Object.entries(modes).map(([k,v])=>`<button data-meter-mode="${k}" title="${k==='beep'?'Прозвонка':v}">${v}</button>`).join('')}</div></div>
@@ -242,6 +274,7 @@ function meterPage(){
     const r=read(),cn=connector()
     svg.setAttribute('viewBox',['0 0 860 600','17 0 354 545',state.job==='CN801'?'496 0 360 560':state.job==='CN802'?'420 180 430 375':'480 0 380 557'][state.zoom])
     svg.innerHTML=defs+rect(0,0,860,600,0,fill('grid'))+board(r)+meter(r)+`<g id="dmm-cables">${leads(r)}</g>`
+    compareLabels(r)
     const options=(ls,k)=>Object.entries(ls).map(([v,t])=>`<option value="${v}" ${String(k)===v?'selected':''}>${safe(t)}</option>`).join('')
     const config=cn?`<label class="kicker" for="dmm-state">Сценарий запуска</label><select id="dmm-state">${options(scenarios,state.scenario)}</select>
       <div class="dmm-preset">${[...new Set(cn.pins.filter(k=>lineSet.includes(k)&&k!=='GND'))].map(k=>`<button data-meter-rail="${k}" class="chip ${k===r.key?'active':''}">${k} · ${fmt(db.rails[k].v[0])} В</button>`).join('')}</div>`:
@@ -278,7 +311,8 @@ function meterPage(){
   function action(el){
     warning=''
     const d=el.dataset
-    if(d.meterJob){preset(d.meterJob);state.zoom=0}
+    if(el.id==='dmm-ref-toggle'){compare=!compare}
+    else if(d.meterJob){preset(d.meterJob);state.zoom=0}
     else if(d.meterMode)state.mode=d.meterMode
     else if(d.meterJack){if(d.meterJack!=='com')state.jack=d.meterJack}
     else if(d.meterDial){const list=Object.keys(modes);state.mode=list[(list.indexOf(state.mode)+1)%list.length]}
@@ -326,8 +360,9 @@ function meterPage(){
     warning=''
     if(drag.moved){
       const p=coords(e)
-      const near=nodes.map(n=>[Math.hypot(n.x-p.x,n.y-p.y),n.pin]).sort((a,b)=>a[0]-b[0])[0]
-      if(near[0]<34)contact(near[1],drag.color)
+      const hit=nodes.find(n=>state.job==='CN801'?p.x>=556&&p.x<=806&&Math.abs(p.y-n.y)<=17:
+        state.job==='CN802'?Math.abs(p.x-n.x)<=27&&p.y>=275&&p.y<=470:Math.hypot(n.x-p.x,n.y-p.y)<35)
+      if(hit)contact(hit.pin,drag.color)
       else warning='Отпустите щуп над контактом или укажите его в списке.'
     }
     drag=null;draw()

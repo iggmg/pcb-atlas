@@ -35,8 +35,8 @@ function copperPage(){
       <section class="cu-pane"><div class="kicker">СЛОИ</div>
       <label><input id="cu-pads" type="checkbox" checked><i style="background:#dae6eb"></i>Возможная пайка</label>
       <label><input id="cu-points" type="checkbox"><i style="background:#60f5d1"></i>Позиции и выводы</label>
-      <label id="cu-err-label"><input id="cu-errors" type="checkbox"><i style="background:#ff6174"></i>Расхождения ракурсов</label>
-      <label id="cu-cut-label"><input id="cu-cuts" type="checkbox"><i style="background:#ef86ff"></i>Спорные места швов</label>
+      <label id="cu-err-label"><input id="cu-errors" type="checkbox"><i style="background:#ff6174"></i>Различия контуров на фото</label>
+      <label id="cu-cut-label"><input id="cu-cuts" type="checkbox"><i style="background:#ef86ff"></i>Различия на стыках фото</label>
       <label id="cu-opacity-label" hidden>Прозрачность<input id="cu-opacity" aria-label="Прозрачность контуров" type="range" min="0" max="90" value="47"></label>
       <div class="cu-short"><div class="kicker">НАЙТИ НА ПЛАТЕ</div>
       ${[['B-022','UCC28061'],['RP839'],['JP814'],['DM807'],['PCM802S'],['QM801'],['QM858']].map(([id,label])=>`<button class="chip" data-cu-ref="${id}">${label||id}</button>`).join('')}</div>
@@ -46,7 +46,7 @@ function copperPage(){
     </div></div>
     <p class="cu-caption-text">${intro} Штриховка обозначает область вне выделенного фрагмента. Снизу справа нет исходных данных.</p>
     <details class="cu-seams"><summary>Что видно вдоль швов панорамы · ${borders.length} пар</summary>
-    <p>Проверено ${sum('length')} границ соседних пикселей. В ${sum('both')} точках обе маски показывают светлое поле, в ${sum('background')} обе показывают фон. В ${sum('different')} классификация различается. Исключено ${sum('skip')} из-за видимой пайки или отсутствия данных. Для спорных участков выбрана одна метка на ячейку 12 × 12 px в каждой паре. Переход ведёт к первой метке этой пары.</p>
+    <p>Проверено ${sum('length')} границ соседних пикселей. В ${sum('both')} точках обе маски показывают светлое поле, в ${sum('background')} обе показывают фон. В ${sum('different')} классификация различается. Исключено ${sum('skip')} из-за видимой пайки или отсутствия данных. Для различий между фото выбрана одна метка на ячейку 12 × 12 px в каждой паре. Переход ведёт к первой метке этой пары.</p>
     <div class="scroll"><table><thead><tr><th>Пара</th><th>Поле</th><th>Фон</th><th>Различие</th><th>Пропуск</th><th>Показать</th></tr></thead><tbody>${borders.map((b,i)=>`<tr><td>${b.a} ↔ ${b.b}</td><td>${b.both}</td><td>${b.background}</td><td>${b.different}</td><td>${b.skip}</td><td>${b.sites.length?`<button class="chip" data-cu-cut="${i}">Метки · ${b.sites.length}</button>`:'—'}</td></tr>`).join('')}</tbody></table></div></details>
     <details class="cu-seams"><summary>Сверка контуров на ${links.length} перекрытиях</summary>
     <p>Здесь сравниваются пары перекрывающихся снимков. Реальные границы их склейки смотрите на вкладке панорамы. IoU — отношение площади пересечения двух масок к площади их объединения в общей видимой области. Низкое значение может указывать на блик, разную экспозицию или ошибку геометрии. Показатель не оценивает электрическую непрерывность. Ошибки характерных точек приведены в пикселях панорамы.</p>
@@ -159,7 +159,7 @@ function copperPage(){
     get('#cu-stats').innerHTML=`<div class="kicker">ПО РАСПОЗНАВАНИЮ</div>
       <div>Контуры полей <b>${f.cu.length}</b></div><div>Доля поля в маске <b>${fmt(f.field)} %</b></div>
       <div>Медиана IoU <b>${fmt(+m.toFixed(1))} %</b></div><div>Метки слоя <b>${visible.length}</b></div>
-      <p>${m<65?'Слабое совпадение масок. Возможны блики и потери. ':''}${id?'Сравнение с соседними ракурсами.':'Красный слой отмечает часть расхождений.'} Доли не показывают полноту схемы.</p>`
+      <p>${m<65?'Слабое совпадение масок. Возможны блики и потери. ':''}${id?'Сравнение с соседними ракурсами.':'Розовым выделены различия распознанных контуров. Дефекты платы по цвету слоя не определяются.'} Доли не показывают полноту схемы.</p>`
     unselect();layers();home()
   }
   const touch=new Map()
@@ -226,7 +226,7 @@ function copperPage(){
     function spot(i){
       const [x,y]=b.sites[i]
       zoom=8;cx=x;cy=y;view()
-      info.innerHTML=`<div class="kicker">ШОВ ${b.a} ↔ ${b.b}</div><h2>Метка ${i+1} из ${b.sites.length}</h2><p>Проверить расхождение масок в точке (${x}, ${y}). Оно может быть связано с освещением или регистрацией.</p><div class="cu-short"><button id="cu-prev" class="chip">Назад</button><button id="cu-next" class="chip">Дальше</button></div>`
+      info.innerHTML=`<div class="kicker">ШОВ ${b.a} ↔ ${b.b}</div><h2>Метка ${i+1} из ${b.sites.length}</h2><p>Алгоритм по-разному определил границу в точке (${x}, ${y}). Возможны блик или сдвиг снимка.</p><button class="primary" data-pair="${b.a},${b.b},${x},${y}">Сопоставить два фото</button><div class="cu-short"><button id="cu-prev" class="chip">Назад</button><button id="cu-next" class="chip">Дальше</button></div>`
       get('#cu-next').onclick=()=>spot((i+1)%b.sites.length)
       get('#cu-prev').onclick=()=>spot((i+b.sites.length-1)%b.sites.length)
     }

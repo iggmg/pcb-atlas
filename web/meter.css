@@ -48,6 +48,18 @@
 .dmm-doc summary{cursor:pointer;font-weight:600}
 .dmm-doc p,.dmm-doc table{font-size:13px;margin-top:10px}
 .dmm-mobile{display:none}
+.dmm-visual{background:#0f171e}
+.dmm-visual.split-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(212px,30%);align-items:center}
+#dmm-ref{align-self:stretch;padding:10px;border-left:1px solid var(--dm-edge);font-size:12px}
+#dmm-ref svg{display:block;width:100%;max-width:320px;margin:0 auto 8px;border-radius:5px;overflow:hidden;font-family:var(--mono);font-weight:700}
+#dmm-ref b{font:600 11px/1.4 var(--mono);color:#f0f3f5}
+#dmm-ref p{margin:6px 0;color:#bbcbd7}
+#dmm-ref-toggle{display:block;width:100%;background:#1b2934;color:#addeb9;border-block:1px solid var(--dm-edge);font-size:13px;padding:9px}
+#dmm-ref-toggle[aria-expanded=true]{background:#1a3836;color:var(--mint)}
+@media(max-width:700px),(min-width:921px) and (max-width:1100px){
+ .dmm-visual.split-photo{grid-template-columns:1fr}
+ #dmm-ref{border-left:0;border-top:1px solid var(--dm-edge);text-align:center}
+}
 @media(max-width:1110px){
  .dmm-layout{grid-template-columns:minmax(0,1fr) 296px}
  .dmm-settings{padding:12px}
