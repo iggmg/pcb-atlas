@@ -1,0 +1,120 @@
+/* Main navigation and repair workspace */
+header{position:relative;z-index:15}
+header nav{overflow:visible;position:static;gap:clamp(14px,2vw,36px);font-size:14px}
+header .model{display:block}
+header nav .on{color:var(--mint)}
+#navMore summary{cursor:pointer;list-style:none;color:#c0cbd4;padding:8px 13px;border:1px solid var(--edge);border-radius:7px}
+#navMore summary::-webkit-details-marker{display:none}
+#navMore div{position:absolute;right:max(12px,3vw);top:calc(100% - 5px);padding:6px;border:1px solid #354552;background:#18232d;border-radius:9px;box-shadow:0 10px 32px #05070980;width:230px;display:grid;gap:3px}
+#navMore button,#navMore a{height:auto;color:#e1eaee;padding:8px 13px;text-align:left;border-radius:4px;text-decoration:none;font-size:14px;font-weight:500}
+#navMore button:hover,#navMore button.on,#navMore a:hover{background:#22383c;color:var(--mint)}
+#navMore button.on:after{display:none}
+#navMore:has(.on) summary{color:var(--mint)}
+#boardLinks{position:absolute;left:16px;bottom:14px;display:flex;gap:4px}
+#boardLinks button{background:#101b23e8;font-size:12px;padding:6px 9px}
+#boardLinks+#hint{display:none}
+#glb{bottom:59px}
+.routeLab{max-width:1160px;margin:0 auto}
+.routeLab .benchHead{margin-bottom:20px}
+.routeLab .benchHead h1{line-height:1.1;font-size:clamp(26px,3vw,38px);margin:7px 0}
+.routeLab .benchHead p{margin:6px 0 0;color:#bacbd6;font-size:15px}
+.routeLab h2{margin:10px 0 19px;line-height:1.22;letter-spacing:-.5px;font-size:clamp(20px,1.7vw,24px)}
+.routeLab h3{font-size:17px;line-height:1.35;margin:13px 0 6px}
+.routeLab p{line-height:1.5;margin:6px 0 12px;color:#c3cfd9}
+.routeLab .text{font-size:13px;color:#a4b6c2}
+.routeLab .tools{margin:0}
+.routeSteps{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:20px}
+.routeSteps button{display:flex;gap:9px;padding:12px 10px;align-items:center;border-radius:6px;min-width:0;font-weight:580;color:#bccbd6;border:1px solid var(--edge);background:#131c24}
+.routeLab .ok{--signal:#62f2ce}
+.routeLab .fail{--signal:#ffae66}
+.routeLab .check{--signal:#aecced}
+.routeSteps b{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;background:#253441;color:var(--signal);font:600 12px var(--mono)}
+.routeSteps button[aria-current=step],.routeSteps button:hover{background:#1d3536;color:#f5fbff;border-color:#47c5b0}
+.routeSteps button[aria-current=step] b{background:var(--mint);color:#092f2b}
+.routeBody{display:grid;grid-template-columns:1.32fr 1fr;gap:16px}
+.routeBody>section,.routeChoice,.routeReason{min-width:0;padding:22px;border:1px solid var(--edge);background:var(--panel);border-radius:12px}
+.routeVisual .tools{margin-top:16px}
+.routeState{font-size:13px;color:var(--signal);font-weight:600}
+.routeState:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:7px}
+.routeFinding{display:flex;flex-direction:column;align-items:stretch;font-size:15px}
+.routeFinding .primary{margin-top:auto}
+.routeFinding .line{font-size:13px}
+.routeFinding h3{margin-top:7px;font-size:15px;color:#f4f7f8}
+.routeCompare{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:20px 0 10px}
+.routeCompare>div{background:#0e171f;padding:12px;border-radius:6px;font-size:12px;color:#a4b6c2}
+.routeCompare strong{display:block;color:var(--signal,var(--f));font:600 clamp(15px,1.38vw,20px)/1.3 var(--mono);margin-top:5px;letter-spacing:-.05em}
+.routeCompare .fail{background:#30231d}
+.routeCompare .ok{background:#142f2d}
+.routeChoice{margin-top:14px;padding:14px 18px}
+.routeChoice summary{cursor:pointer;font-weight:550;color:#d4e3ee}
+.routeChoice .tools{margin-top:10px}
+.routeChoice [aria-pressed=true]{background:#193732;color:var(--mint)}
+.routeReasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.routeReason .kicker{color:var(--mint)}
+.routeReason:first-child{border-color:#526c71}
+.routeReason:first-child .kicker{color:var(--warm)}
+.routeReason p,.routeIntro{font-size:15px}
+.routeFoot{margin:18px 0 0}
+.routeFoot a{font-size:13px}
+.routeFoot button:disabled{visibility:hidden}
+.routeSafety{font-size:12px;color:#b5c4ce;margin:14px 0}
+.routeSafety b{color:#ffd291}
+.routeLab .routeIntro{max-width:840px;margin:0 0 20px}
+#routeAlternative:not(:empty){margin-top:12px}
+body:has(.routeLab):has(#content:not([hidden])) footer span{display:none}
+body:has(.routeLab):has(#content:not([hidden])) footer{justify-content:flex-end}
+@media(max-width:1050px){
+ header nav{height:42px;gap:clamp(10px,4vw,30px);justify-content:center}
+ #navMore{position:absolute;right:14px;top:7px}
+ #navMore summary{padding:5px 10px}
+ #navMore div{position:absolute;top:38px;right:0}
+ header .model{margin:0 auto 0 8px}
+ .routeSteps button{flex-direction:column;justify-content:flex-start;font-size:12px;gap:4px;padding:7px 2px}
+ .routeBody{grid-template-columns:1.08fr 1fr;gap:10px}
+ .routeBody>section,.routeReason{padding:15px}
+ .routeFinding{font-size:14px}
+ .routeCompare>div{padding:9px}
+}
+@media(max-width:740px){
+ .routeBody,.routeReasons{grid-template-columns:1fr}
+ .routeSteps{gap:3px;margin-bottom:12px}
+ .routeSteps button{font-size:10px;border:0;border-bottom:2px solid transparent}
+ .routeSteps b{font-size:11px;width:20px;height:20px}
+ .routeSteps span{line-height:1.1;overflow-wrap:anywhere}
+ .routeSteps button[aria-current=step]{border-color:var(--mint)}
+ header nav{justify-content:space-between;gap:4px;flex-basis:100%}
+ header nav>button{font-size:13px}
+ .routeLab .benchHead{gap:9px;flex-wrap:wrap;margin-bottom:13px}
+ .routeLab .benchHead .primary{padding:7px 11px;font-size:13px}
+ .routeLab .benchHead p{font-size:13px}
+ .routeVisual .tools{margin-top:12px}
+ .routeLab h2{margin-bottom:13px}
+ .routeLab .routeVisual{padding:14px}
+ .routeCompare{margin:10px 0 5px}
+ .routeChoice{padding:11px}
+ .routeFoot{flex-wrap:wrap;gap:4px}
+ .routeFoot .tools{gap:6px}
+ .routeLab .micro{font-size:10px}
+ #glb{bottom:12px;left:auto;right:53px;font-size:11px}
+ #boardLinks{left:9px;bottom:12px}
+ #boardLinks button{padding:6px;font-size:11px}
+}
+@media(max-width:430px){
+ header nav>button{font-size:12px}
+ header .model{font-size:11px}
+ .routeSteps span{display:none}
+ .routeSteps button:after{content:attr(data-short);font-size:9.5px}
+ .routeSteps{gap:2px}
+}
+@media(max-width:360px){header nav>button{font-size:11px}#glb{bottom:54px;right:auto;left:9px}.routeSteps button:after{font-size:8px}}
+
+
+.confirm{margin:0 0 16px}
+.confirm summary{color:var(--mint)}
+.confirm table{min-width:0}
+.confirm td{white-space:normal;font:14px/1.5 system-ui;min-width:0}
+.confirm td:first-child{width:36%}
+.confirm p{margin-top:14px}
+.routeReason p b{color:var(--f)}
+@media(min-width:1051px){#navMore{position:relative}#navMore div{top:calc(100% + 10px);right:0}}
+@media(max-width:740px){.confirm td{padding:7px;font-size:13px}}

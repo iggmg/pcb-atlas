@@ -225,7 +225,7 @@ function meterPage(){
     $('#dmm-ref-note').textContent=result.bad?'Щупы отключены':Object.entries(leadName).filter(([k])=>state[k]).map(([k,name])=>name+' · '+num(state[k])+' '+db.connectors.CN801.pins[state[k]-1]).join('   /   ')||'Щупы сняты'
   }
   root.innerHTML=`<section class="dmm">
-   <div class="dmm-head"><div><div class="micro">МАСТЕР &nbsp; / &nbsp; ТРЕНАЖЁР</div><h1>Виртуальный мультиметр</h1></div><div class="dmm-safe">Только симуляция · без связи с прибором</div></div>
+   <div class="dmm-head"><div><div class="micro">ТРЕНАЖЁР</div><h1>Виртуальный мультиметр</h1></div><div class="dmm-safe">Только симуляция · без связи с прибором</div></div>
    <div class="dmm-layout">
     <div class="dmm-main">
      <div class="dmm-tabs">${Object.entries(jobs).map(([k,v])=>`<button data-meter-job="${k}">${v}</button>`).join('')}</div>
@@ -254,7 +254,7 @@ function meterPage(){
       </div>
       <div id="dmm-result" aria-live="polite"></div>
       <div class="dmm-actions"><button class="primary" id="dmm-demo">Показать пример</button>
-      <button class="chip" id="dmm-error">Ошибка режима</button><button class="chip" id="dmm-clear">Снять щупы</button></div>
+      <button class="chip" id="dmm-error">Пример ошибки</button><button class="chip" id="dmm-clear">Снять щупы</button></div>
     </div>
    </div>
    <div class="dmm-warning">Точки доступны только внутри модели. Открытый телевизор и накопительные конденсаторы опасны даже после отключения. Физическая диагностика — для квалифицированного специалиста.</div>

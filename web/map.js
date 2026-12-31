@@ -6,6 +6,7 @@ const lookup=id=>parts.find(p=>p.id===id)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const button=(id,name=id)=>`<button class="chip" data-go="${esc(id)}">${esc(name)} ↗</button>`
 const options=obj=>Object.entries(obj).map(([id,name])=>`<option value="${id}">${esc(name)}</option>`).join('')
+const labelVolts=k=>B.rails[k]?.uncertain?'По панели':M.volts(k)
 const readStatus={read:'Читается',unknown:'Неясно',partial:'Частично'}
 let current=lookup('CN801'),view,mode='3d',page='map',focusRail=''
 const glyph=k=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="${({connector:'M4 7H28V25H4Z M9 11V20 M14 11V20 M19 11V20 M24 11V20',cap:'M1 16H12 M12 6V26 M20 6V26 M20 16H31',resistor:'M1 16H6L9 9L14 23L18 9L23 23L26 16H31',diode:'M1 16H9V8L22 16L9 24V16 M22 7V25M22 16H31',jumper:'M3 18H29M5 13V22M27 13V22',chip:'M8 6H24V26H8Z M4 10H8 M4 16H8 M4 22H8 M24 10H28 M24 16H28 M24 22H28 M11 10H14',pad:'M3 16H29M16 3V29M8 16A8 8 0 1 1 24 16A8 8 0 1 1 8 16',pot:'M2 17H7V11H25V23H7V17M25 17H30M16 2V15L12 10'})[k]||'M3 10L16 4L29 10V23L16 29L3 23Z M3 10L16 16L29 10M16 16V29'}"/></svg>`
@@ -20,11 +21,11 @@ function inspect(){
  const p=current,port=B.connectors[p.id]
  const reads=C.measurements.filter(row=>row[0]===p.id||row[1].includes(p.id))
  const block=(title,body)=>`<div class="block"><div class="kicker">${title}</div><p>${esc(body)}</p></div>`
- const pinlist=port?`<div class="block"><div class="line"><div class="kicker">Контакты · DC</div><span class="text">отн. GND</span></div>${port.pins.map((s,i)=>`<button class="pin ${s===focusRail?'active':''}" data-pin="${s}"><span>${String(i+1).padStart(2,'0')}</span><b>${s}</b><span class="${s==='Vs'||s==='Va'?'warn':s==='GND'?'text':'read'}">${B.rails[s]?M.volts(s):s==='GND'?'0 В':'сигнал'}</span></button>`).join('')}<div class="text">${port.order}</div></div>`:''
+ const pinlist=port?`<div class="block"><div class="line"><div class="kicker">Контакты · DC</div><span class="text">отн. GND</span></div>${port.pins.map((s,i)=>`<button class="pin ${s===focusRail?'active':''}" data-pin="${s}"><span>${String(i+1).padStart(2,'0')}</span><b>${s}</b><span class="${s==='Vs'||s==='Va'?'warn':s==='GND'?'text':'read'}">${B.rails[s]?labelVolts(s):s==='GND'?'0 В':'сигнал'}</span></button>`).join('')}<div class="text">${port.order}</div></div>`:''
  const r=B.rails[focusRail]
  $('#detail').innerHTML=`<div class="line"><span class="micro">${B.zones[p.zone]}</span><span class="badge ${p.confidence}">${readStatus[p.confidence]}</span></div><h1>${p.id}</h1><h2>${esc(p.name)}</h2>
  <div class="tools">${!DB.photos.some(f=>f.id===p.photo)?'':`<button class="chip" data-photo="${p.photo}">Фото ${p.photo} ↗</button>`}<button class="chip" data-note="${p.id}">＋ Запись</button>${['CN801','CN802'].includes(p.id)?'<button class="chip" data-measure="'+p.id+'">Щупы ↗</button>':''}${p.side==='back'?'<button class="chip" data-sc-pan="'+p.id+'">На панораму</button>':''}${JSON.stringify(DB.nets).includes('"'+p.id+'"')?'<button class="chip" data-circuit="'+p.id+'">Схема</button>':''}${C.trace.includes(p.id)?'<button class="chip" data-page="trace">Схема VCC</button>':''}</div>
- ${pinlist}${focusRail&&port?.pins.includes(focusRail)?block(focusRail,r?M.volts(focusRail)+' · '+M.fmt(r.a)+' А. '+r.desc:B.signals[focusRail]):''}
+ ${pinlist}${focusRail&&port?.pins.includes(focusRail)?block(focusRail,r?labelVolts(focusRail)+' · '+M.fmt(r.a)+' А. '+r.desc:B.signals[focusRail]):''}
  ${reads.length?block('Из протокола',reads.map(a=>a[1]+'  '+a[3]).join('  ·  ')):''}
  ${port?'':block('Маркировка',p.mark)+block('Характеристики',p.spec)}
  ${block('Назначение',p.role)}${block('Напряжение',p.voltage)}${block('Проверка',p.check)}
@@ -64,7 +65,7 @@ function saveFile(name,blob){
 }
 $('#zone').insertAdjacentHTML('beforeend',options(B.zones))
 for(const s of ['zone','side','q','confidence'])$('#'+s).oninput=renderList
-$('#rails').innerHTML=M.rails.map(k=>`<button class="rail" data-rail="${k}">${k}<strong>${M.volts(k)}</strong><small>${M.fmt(B.rails[k].a)} А · ном.</small></button>`).join('')
+$('#rails').innerHTML=M.rails.map(k=>`<button class="rail" data-rail="${k}">${k}<strong>${labelVolts(k)}</strong><small>${M.fmt(B.rails[k].a)} А · паспорт</small></button>`).join('')
 $('#glb').onclick=async()=>saveFile('PB4-DYI.glb',new Blob([await view.exportGLB()],{type:'model/gltf-binary'}))
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button');if(!btn)return
@@ -84,6 +85,8 @@ document.addEventListener('click',e=>{
 function route(){
  const hash=location.hash.slice(1)
  document.querySelector('#reviewFrames')?.close()
+ if(hash==='guide/causes'){navigate('guide','causes');return}
+ if(/^guide\/[1-7]$/.test(hash)){navigate('guide',Number(hash.slice(-1))-1);return}
  if(hash==='compare'){
    navigate('panorama')
    const first=DB.copper.borders.find(row=>row.sites.length)
@@ -96,10 +99,10 @@ function route(){
  }
  if(hash==='photos'){navigate('map');setMode('archive');history.replaceState(null,'','#photos');return}
  if(hash.startsWith('part/')){
-   try{const id=decodeURIComponent(hash.slice(5));if(lookup(id)){if(page==='map'&&!view&&mode==='3d'&&lookup(id).side==='front')setMode(mode);select(id);return}}catch{}
+   try{const id=decodeURIComponent(hash.slice(5));if(lookup(id)){navigate('map');select(id);return}}catch{}
  }
  const known=all('nav button').some(el=>el.dataset.page===hash)
- navigate(known?hash:'map')
+ navigate(known?hash:'guide')
 }
 window.addEventListener('DOMContentLoaded',()=>{renderList();inspect();route()})
 window.addEventListener('hashchange',route)
