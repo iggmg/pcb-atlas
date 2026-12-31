@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КОНТУР • BN44-00442C</title>
+<link rel="stylesheet" href="web/style.css">
+</head><body>
+<header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 20H11L16 6L23 33L29 20H37M7 11V5H11M29 35H35V29"/></svg>КОНТУР</div>
+<div class="model">BN44-00442C <small>PB4-DYI <b>·</b> REV 1.2</small></div>
+<nav><button data-page="map" class="on">Плата</button><button data-page="logic">Логика</button><button data-page="case">Диагностика</button><button data-page="log">Журнал</button><button data-page="info">Источники</button></nav>
+<button class="issue" data-page="case"><i></i> Не включается</button></header>
+<noscript><h1>Блок питания плазменного телевизора</h1><p>Опасное напряжение. Работы только для специалиста. <a href="atlas.html">Открыть каталог без скриптов</a></p><img width="100%" src="photos/04.jpg" alt="Сторона компонентов"></noscript>
+<main id="map">
+<aside class="registry"><div class="pad"><div class="line"><h2>Компоненты</h2><span class="count" id="total"></span></div>
+<label class="search"><svg viewBox="0 0 20 20" width="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="q" type="search" aria-label="Поиск по компонентам" placeholder="Позиция, код, шина…"></label>
+<select id="zone" aria-label="Узел"><option value="">Все узлы</option></select>
+<div class="split"><select id="side" aria-label="Сторона"><option value="">Обе стороны</option><option value="front">Лицевая</option><option value="back">Оборот</option></select>
+<select id="confidence" aria-label="Маркировка"><option value="">Все коды</option><option value="read">Читается</option><option value="partial">Частично</option><option value="unknown">Неясно</option></select></div>
+</div><div id="parts"></div><div class="foot" id="coverage"></div></aside>
+<section class="work">
+<div class="viewer">
+<div class="scene" id="stage"><div class="tag"></div></div>
+<div class="scene" id="photo" hidden><div id="paper"></div></div>
+<div class="modes"><button data-mode="3d" class="on">3D</button><button data-mode="front">Лицевая</button><button data-mode="back">Оборот</button><button data-mode="archive">Фото</button></div>
+<div class="identifier"><span class="micro">SAMSUNG  /  PDP</span><h1>PB4-DYI</h1><p id="modeHint">Объёмная реконструкция</p></div>
+<div id="frameTools" hidden><select id="frame" aria-label="Фото"></select></div>
+<div class="zoom"><button id="plus" title="Увеличить">+</button><button id="minus" title="Уменьшить">−</button><button id="fit" title="Вписать в экран">⛶</button><button id="aim" title="К выбранной позиции">◎</button></div>
+<button id="glb" title="Скачать 3D-модель в относительном масштабе">↓ GLB</button>
+<div class="hint" id="hint">Вращайте плату · Колесо для масштаба · Нажмите на деталь</div>
+</div><div id="rails"></div></section>
+<aside class="inspector" id="detail"></aside>
+</main>
+<article id="content" hidden></article>
+<footer><span><b>⚠</b> Опасное напряжение и остаточный заряд. Измерения и ремонт — только в сервисе.</span><a href="atlas.html" target="_blank">Каталог HTML ↗</a></footer>
+<script src="web/data.js"></script><script src="web/core.js"></script><script src="vendor/engine.js"></script>
+<script src="web/model.js"></script><script src="web/app.js"></script></body></html>
