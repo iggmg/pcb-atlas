@@ -13,6 +13,7 @@ function boardView(host,parts,select) {
   controls.screenSpacePanning=true
   // Studio lights
   const fill=new T.DirectionalLight(0xcde7ff,2);fill.position.set(350,520,-540);scene.add(fill)
+  const lower=new T.DirectionalLight(0xd4f7ff,2.3);lower.position.set(50,-600,150);scene.add(lower)
   scene.environmentIntensity=.84
   const sun=new T.DirectionalLight(0xffeddb,2.2)
   sun.position.set(-1200,2400,1300);scene.add(root,sun,new T.HemisphereLight(0xe5f4ff,0x604830,.72))
@@ -81,8 +82,8 @@ function boardView(host,parts,select) {
       c.fillStyle='#352926';c.beginPath();c.arc(x,y,14,0,7);c.fill()
     }
   })
-  box(root,'#764429',0,-11,0,1740,22,1710,8)
-  mesh(root,new T.PlaneGeometry(1740,1710),substrate,0,.3,0).rotation.x=-Math.PI/2
+  const base=box(root,'#764429',0,-11,0,1740,22,1710,8)
+  const top=mesh(root,new T.PlaneGeometry(1740,1710),substrate,0,.3,0);top.rotation.x=-Math.PI/2
   const groups={},picks=[]
   for(const a of parts){
     const {id,w,d,h,kind:k}=a, g=new T.Group()
@@ -178,6 +179,8 @@ function boardView(host,parts,select) {
     plug.children.forEach(m=>{m.userData.ref=id})
   }
   cables.visible=false
+  const layers=addBoardLayers({T,root,groups,picks,parts,mesh,mat,box,top,base,cables,looms})
+  let isBench=false
   const highlight=new T.Box3Helper(new T.Box3(),0x36ffcd)
   highlight.material.depthTest=false;highlight.material.transparent=true;highlight.renderOrder=10
   scene.add(highlight)
@@ -188,7 +191,7 @@ function boardView(host,parts,select) {
       frame=0;renderer.render(scene,camera)
       const v=highlight.box.getCenter(new T.Vector3()).project(camera)
       const tag=host.querySelector('.tag')
-      if(tag){tag.style.left=(v.x+1)*50+'%';tag.style.top=(1-v.y)*50+'%';tag.hidden=cables.visible||!current||Math.abs(v.x)>.98||Math.abs(v.y)>.98}
+      if(tag){tag.style.left=(v.x+1)*50+'%';tag.style.top=(1-v.y)*50+'%';tag.hidden=isBench||!highlight.visible||!current||Math.abs(v.x)>.98||Math.abs(v.y)>.98}
     })
   }
   function reset(){
@@ -196,14 +199,22 @@ function boardView(host,parts,select) {
     camera.position.set(-580,3360,1980).multiplyScalar(Math.max(1,1.24/camera.aspect))
     controls.update();draw()
   }
+  function flip(toBack=camera.position.y>=0){
+    controls.target.set(0,0,0)
+    camera.position.set(-260,toBack?-3600:3600,1550).multiplyScalar(Math.max(1,1.2/camera.aspect))
+    controls.update();draw()
+  }
   function resize(){if(host.clientWidth&&host.clientHeight){
     camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);draw()
   }}
   function focus(id,zoom=false){
-    current=groups[id];highlight.visible=!!current
+    current=groups[id];highlight.visible=!!current&&current.parent.visible&&!isBench
+    const rear=layers.category[id]==='smd'
+    if(current&&!isBench&&rear!==(camera.position.y<0)&&zoom)flip(rear)
+    root.updateMatrixWorld(true)
     if(current){
       highlight.box.setFromObject(current).expandByScalar(9)
-      if(zoom){controls.target.copy(current.position);camera.position.copy(current.position).add(new T.Vector3(-200,850,570));controls.update()}
+      if(zoom){current.getWorldPosition(controls.target);camera.position.copy(controls.target).add(new T.Vector3(-110,rear?-500:850,rear?150:570));controls.update()}
     }
     draw()
   }
@@ -214,20 +225,24 @@ function boardView(host,parts,select) {
     const b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
     ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},camera)
     const wires=cables.visible?cables.children.filter(p=>p.visible).flatMap(p=>p.children):[]
-    const hit=ray.intersectObjects([...picks,...wires],false)[0]
-    if(hit)select(hit.object.userData.ref)
+    const enabled=picks.filter(o=>o.parent.parent.visible)
+    const hit=ray.intersectObjects([...enabled,...wires,...(base.visible?[base]:[])],false)[0]
+    if(hit?.object.userData.ref)select(hit.object.userData.ref)
   })
+  layers.bind(()=>focus(current?.name),flip)
   new ResizeObserver(resize).observe(host);resize();reset()
   function harness(config){
-    cables.visible=!!config
-    for(const [key,plug] of Object.entries(looms))plug.visible=!!config?.[key]
+    isBench=!!config;layers.apply(isBench)
+    if(isBench)cables.visible=true
+    for(const [key,plug] of Object.entries(looms))plug.visible=!config||!!config[key]
     highlight.visible=!config&&!!current
     draw()
   }
-  return {focus,reset,resize,harness,zoom(factor){
+  return {focus,reset,resize,harness,flip,zoom(factor){
     camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);controls.update();draw()
   },exportGLB:async()=>{
     const rel=root.clone()
+    if(cables.visible)rel.add(cables.clone())
     rel.scale.setScalar(1/1740)
     rel.userData={units:'Relative only. Board width normalized to one. No measured dimensions.',source:'Photo 04. Illustrative component envelope model.'}
     return new T.GLTFExporter().parseAsync(rel,{binary:true})

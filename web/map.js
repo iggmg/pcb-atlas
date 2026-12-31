@@ -49,10 +49,11 @@ function select(id,smart=true){
 }
 function setMode(m,n){
  mode=m
+ $('#layerTools').hidden=m!=='3d'
  $('#stage').hidden=m!=='3d';$('#photo').hidden=m==='3d';$('#glb').hidden=m!=='3d';$('#frameTools').hidden=m==='3d'||m==='front'
  all('[data-mode]').forEach(el=>el.classList.toggle('on',el.dataset.mode===mode))
  if(m==='3d'){
-   try{view??=boardView($('#stage'),DB.front,id=>{if(page==='bench'){document.querySelector('[data-link="'+(id==='CN800S'?'ac':id.toLowerCase())+'"]')?.click()}else select(id,false)});view.resize();view.focus(current.id)}
+   try{view??=boardView($('#stage'),DB.front,id=>{if(page==='bench'){document.querySelector('[data-link="'+(id==='CN800S'?'ac':id.toLowerCase())+'"]')?.click()}else select(id,false)});view.resize();view.focus(current.id);view.flip(current.side==="back")}
    catch(e){console.warn(e);return setMode('front')}
    $('#modeHint').textContent='Модель по фото · без масштаба'
    $('#hint').textContent='Вращайте плату · Колесо для масштаба · Нажмите на деталь'
