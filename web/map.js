@@ -83,6 +83,17 @@ document.addEventListener('click',e=>{
 
 function route(){
  const hash=location.hash.slice(1)
+ document.querySelector('#reviewFrames')?.close()
+ if(hash==='compare'){
+   navigate('panorama')
+   const first=DB.copper.borders.find(row=>row.sites.length)
+   if(first)compareFrames(first.a,first.b,...first.sites[0])
+   history.replaceState(null,'','#compare')
+   return
+ }
+ if(/^meter\/(A5V|B5V|B15V)$/.test(hash)){
+   navigate('meter',hash.split('/')[1]);return
+ }
  if(hash==='photos'){navigate('map');setMode('archive');history.replaceState(null,'','#photos');return}
  if(hash.startsWith('part/')){
    try{const id=decodeURIComponent(hash.slice(5));if(lookup(id)){if(page==='map'&&!view&&mode==='3d'&&lookup(id).side==='front')setMode(mode);select(id);return}}catch{}

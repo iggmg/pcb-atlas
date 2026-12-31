@@ -29,7 +29,7 @@ function panoramaPage(targetID){
  <div class="zoom"><button id="panPlus" aria-label="Увеличить обзор">+</button><button id="panMinus" aria-label="Уменьшить обзор">−</button><button id="panFit" title="Вписать">⛶</button></div>
  <div class="panStatus"><span id="magnify"></span> · Недостающая область справа внизу не восстановлена</div></div>
  <aside class="panTools"><h2>Слои</h2><div class="layerList">${Object.entries(labels).map(([k,s])=>tag(s,k,k==='parts'?coords.length:k==='joins'?joins.length:'')).join('')}</div>
- <p class="text" id="compareNote" hidden>Сиреневым выделены места, где алгоритм по-разному определил край меди на разных фото. Так бывает из-за бликов, теней или смещения камеры. Эта подсветка относится к качеству распознавания. По ней нельзя судить об обрыве.</p><label class="layer">Прозрачность меди<input type="range" min="0" max="100" value="42" id="opacity"></label>
+ <p class="text" id="compareNote" hidden>Сиреневым выделены места, где алгоритм по-разному определил край меди на разных фото. Так бывает из-за бликов, теней или смещения камеры. Эта подсветка относится к качеству распознавания. Нажмите на снимок, чтобы сопоставить эту точку в двух ракурсах. Электрические обрывы по подсветке определить нельзя.</p><div id="compareStatus" class="text" role="status"></div><label class="layer">Прозрачность меди<input type="range" min="0" max="100" value="42" id="opacity"></label>
  <div class="block"><div class="kicker">Найти деталь</div><select id="locate">${options(Object.fromEntries(coords.slice().sort((a,b)=>a.id.localeCompare(b.id)).map(a=>[a.id,a.id+' · '+a.mark.slice(0,24)])))}</select></div><div id="found"></div>
  <div class="block"><h3>Совмещение фотографий</h3><p class="text">На стыках сопоставлены ${joins.reduce((n,r)=>n+r.attempts,0)} участков. Для ${joins.filter(r=>r.risk).length} пар точность наложения ниже или мало данных.</p><select id="pickSeam"><option value="">Выбрать шов…</option>${options(joins.map(r=>(r.risk?'Сверить':'Обзор')+' · '+r.a+' ↔ '+r.b+' · '+(r.p95??'н/д')+' px'))}</select><div id="seamInfo"></div></div></aside></div>
  <details class="benchBox"><summary>Как читать слои и оценку точности</summary><p>Масштаб 100 % показывает пиксель панорамы на пиксель CSS. Общая система по фото 21. Из 23 проекций 19 дали пиксели итоговой мозаики, остальные уточняют расположение и маркировку. Контуры корпусов и позиционные номера перенесены по своим опорным кадрам. Щёлкните по контуру, чтобы выбрать деталь.</p>
@@ -42,7 +42,7 @@ function panoramaPage(targetID){
     $('#layer-'+k).style.display=flags[k]?'':'none'
     $('[data-layer="'+k+'"]').checked=flags[k]
    }
-   $('#compareNote').hidden=!flags.conflict
+   $('#compareNote').hidden=!flags.conflict;$('#compareStatus').textContent=''
    $('#layer-cu').style.opacity=1-$('#opacity').value/100
  }
  const draw=()=>{
@@ -106,6 +106,21 @@ function panoramaPage(targetID){
  host.onpointerup=e=>{
    const d=fingers.get(e.pointerId)?.[2]
    fingers.delete(e.pointerId)
+   if(!didMove&&d&&flags.conflict&&!d.seam){
+     const box=mosaic.getBoundingClientRect()
+     const u=Math.round((e.clientX-box.left)/z),v=Math.round((e.clientY-box.top)/z)
+     const frames=reg.frames.map(f=>{
+       const [a,b,c,d,i,j,l,m,n]=f.H
+       const [x,y]=proj([i*n-m*j,c*m-b*n,b*j-c*i,j*l-d*n,a*n-c*l,c*d-a*j,d*m-i*l,b*l-a*m,a*i-b*d],u,v)
+       return {id:f.id,edge:Math.min(x,f.width-x,y-(f.id===35?390:0),f.height-y)/Math.min(f.width,f.height)}
+     }).filter(f=>f.edge>0).sort((a,b)=>b.edge-a.edge)
+     const status=$('#compareStatus')
+     if(frames.length>1){
+       status.textContent='Ракурсов в точке — '+frames.length+'. В сравнении два кадра с наибольшим отступом от края.'
+       compareFrames(frames[0].id,frames[1].id,u,v)
+     }else status.textContent=frames.length?'Точка есть только в одном кадре.':'Здесь нет фотоданных.'
+     return
+   }
    if(!didMove&&d?.mark)pick(d.mark,false)
    if(!didMove&&d?.seam)seam(d.seam)
  }
@@ -140,7 +155,7 @@ function compareFrames(a,b,x,y){
  }
  scale.oninput=redraw
  d.querySelector('#closePair').onclick=()=>d.close()
- d.addEventListener('close',()=>d.remove(),{once:true})
+ d.addEventListener('close',()=>{if(location.hash==='#compare')history.replaceState(null,'','#panorama');d.remove()},{once:true})
  d.showModal();redraw()
 }
 document.addEventListener('click',e=>{
