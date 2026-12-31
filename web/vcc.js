@@ -54,11 +54,11 @@ const vccPage=(()=>{
  function exchange(r,d){
   return `<dialog id="vcShare" aria-labelledby="vcCaption"><div class="line"><h2 id="vcCaption">Передать мастеру</h2><button class="chip" id="vcClose">Закрыть</button></div>
   <p>Ссылка открывает дашборд без ваших замеров. Для продолжения этой попытки на другом устройстве передайте ещё и JSON.</p>
-  <div class="vcBtns"><button class="chip" id="vcLink">Скопировать ссылку</button><button class="chip" id="vcJson">↓ Попытка JSON</button><a href="master.html" target="_blank" rel="noopener">Инструкция ↗</a><a href="ai/index.html" target="_blank" rel="noopener">Для ИИ ↗</a></div>
+  <div class="vcBtns"><button class="chip" id="vcLink">Скопировать ссылку</button><button class="chip" id="vcJson">↓ Попытка JSON</button><a href="master.html" target="_blank" rel="noopener">Инструкция ↗</a><a href="ai/index.html" target="_blank" rel="noopener">Для ИИ ↗</a><a download href="ai/BN44-00442C.txt">↓ Справка для чата</a></div>
   <input id="vcUrl" aria-label="Адрес дашборда" value="${url}" readonly hidden>
   <h3>В своём ChatGPT</h3><p>Удалите из текста личные сведения. Вставьте его в свой чат или приложите TXT. Правки текста не меняют JSON. Отправляете только вы.</p>
   <textarea id="vcText" aria-label="Текст для ChatGPT" rows="9">${esc(report(r,d))}</textarea>
-  <div class="vcBtns"><button class="primary" id="vcCopy">Скопировать текст</button><button class="chip" id="vcTxt">↓ TXT</button><a id="vcChat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Открыть ChatGPT ↗</a></div>
+  <div class="vcBtns"><button class="primary" id="vcCopy">Скопировать текст</button><button class="chip" id="vcTxt">↓ Замеры TXT</button><a id="vcChat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Открыть ChatGPT ↗</a></div>
   <div id="vcCopied" role="status"></div></dialog>`
  }
  async function copy(field){
